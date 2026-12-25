@@ -100,7 +100,7 @@
                 <Border Style="{StaticResource Group}">
                     <Grid>
                         <TextBlock x:Name="EmptyStage" Style="{StaticResource Note}" Margin="16,18" Text="{s:T panel.emptyStage}" />
-                        <ItemsControl x:Name="OnStage" ItemTemplate="{StaticResource WindowRowTemplate}" Focusable="False" />
+                        <c:RowList x:Name="OnStage" ItemTemplate="{StaticResource WindowRowTemplate}" Focusable="False" />
                     </Grid>
                 </Border>
 
@@ -108,7 +108,7 @@
                 <Border Style="{StaticResource Group}">
                     <Grid>
                         <TextBlock x:Name="EmptyList" Style="{StaticResource Note}" Margin="16,18" Text="{s:T panel.noWindows}" />
-                        <ItemsControl x:Name="OffStage" ItemTemplate="{StaticResource WindowRowTemplate}" Focusable="False" />
+                        <c:RowList x:Name="OffStage" ItemTemplate="{StaticResource WindowRowTemplate}" Focusable="False" />
                     </Grid>
                 </Border>
             </StackPanel>
