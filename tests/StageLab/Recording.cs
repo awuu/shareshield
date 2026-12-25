@@ -15,7 +15,7 @@ namespace StageLab;
 /// </summary>
 internal static unsafe class Recording
 {
-    private const int Width = 960, Height = 330, PartWidth = 456, PartHeight = 257, Top = 52, Left = 16, Right = 488;
+    internal const int Width = 960, Height = 330, PartWidth = 456, PartHeight = 257, Top = 52, Left = 16, Right = 488;
 
     public static int Run(Options o)
     {
@@ -100,7 +100,7 @@ internal static unsafe class Recording
         },
     };
 
-    private static uint[] Base()
+    internal static uint[] Base()
     {
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
@@ -121,7 +121,7 @@ internal static unsafe class Recording
         new SolidColorBrush(Color.FromRgb(0x10, 0x23, 0x2A)), 1), new Point(x, 14));
 
     /// <summary>Averages source pixels into a small copy.</summary>
-    private static void Shrink(uint* source, int stride, int w, int h, uint[] target, int left)
+    internal static void Shrink(uint* source, int stride, int w, int h, uint[] target, int left)
     {
         for (int y = 0; y < PartHeight; y++)
         for (int x = 0; x < PartWidth; x++)
@@ -137,7 +137,7 @@ internal static unsafe class Recording
         }
     }
 
-    private static void SavePng(uint[] pixels, string path)
+    internal static void SavePng(uint[] pixels, string path)
     {
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(Width, Height, 96, 96, PixelFormats.Bgr32, null, pixels, Width * 4)));

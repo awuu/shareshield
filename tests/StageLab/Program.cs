@@ -16,6 +16,7 @@ try
         "check" => Checks.Run(options),
         "soak" => Soak.Run(options),
         "gif" => Recording.Run(options),
+        "real" => RealDemo.Run(options),
         _ => Help(),
     };
 }

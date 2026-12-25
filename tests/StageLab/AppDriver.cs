@@ -11,14 +11,14 @@ internal sealed class AppDriver : IDisposable
     private readonly string _exe;
     private readonly Dictionary<string, string> _environment;
 
-    public AppDriver(string exe, string? settings, string arguments = "")
+    public AppDriver(string exe, string? settings, string arguments = "", string only = "StageLab")
     {
         _exe = Path.GetFullPath(exe);
         DataFolder = Path.Combine(Path.GetTempPath(), "StageLab-data-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(DataFolder);
         if (settings is not null) File.WriteAllText(Path.Combine(DataFolder, "settings.json"), settings);
-        // Its own settings folder, and a window list limited to this test program.
-        _environment = new() { ["SHARESHIELD_DATA"] = DataFolder, ["SHARESHIELD_ONLY"] = "StageLab" };
+        // Its own settings folder, and a window list limited to one program, normally this one.
+        _environment = new() { ["SHARESHIELD_DATA"] = DataFolder, ["SHARESHIELD_ONLY"] = only };
         Process = Start(arguments);
     }
 

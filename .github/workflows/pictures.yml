@@ -1,0 +1,35 @@
+name: README pictures
+
+# Started by hand. Records real programs on GitHub's computer, so nobody's desktop ends up in a picture.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  pictures:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Program
+        shell: pwsh
+        run: dotnet publish src/ShareShield.App -c Release -r win-x64 -p:PublishSingleFile=true -o publish/app
+      - name: LibreOffice
+        shell: pwsh
+        run: choco install libreoffice-fresh -y --no-progress | Select-Object -Last 5
+      - name: Record
+        shell: powershell
+        run: |
+          Set-DisplayResolution -Width 1280 -Height 720 -Force | Out-Null
+          Start-Sleep 3
+          .\tests\real-demo.ps1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ github.run_number }}
+          path: TestResults/screen/real
+          retention-days: 7
