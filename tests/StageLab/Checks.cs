@@ -116,7 +116,10 @@ internal static unsafe class Checks
             menu.IsOpen = true;
         });
         Input.SetForegroundWindow(demo.Handle("Quarterly plan"));
-        UiTour.Expect(WaitForColor(viewer, 0x7A3FC0, true, 3000) is not null, "a menu of the chosen window is on the stage");
+        nint menuWindow = 0;
+        demo.Do("Quarterly plan", _ => menuWindow = ((System.Windows.Interop.HwndSource)PresentationSource.FromVisual(menu!)).Handle);
+        if (!CanCapture(menuWindow)) Console.WriteLine("        this Windows version cannot capture menus, so they stay off the stage");
+        else UiTour.Expect(WaitForColor(viewer, 0x7A3FC0, true, 3000) is not null, "a menu of the chosen window is on the stage");
         AppDriver.Shot(stage, Path.Combine(s_shots, "stage-menu.png"));
         demo.Do("Quarterly plan", _ => menu!.IsOpen = false);
         UiTour.Expect(WaitForColor(viewer, 0x7A3FC0, false, 1000) is not null, "a closed menu leaves the stage");
@@ -132,6 +135,12 @@ internal static unsafe class Checks
         UiTour.Wait(700);
         UiTour.Expect(WaitForColor(viewer, 0x7A3FC0, true, 300) is null, "a menu of another window stays off the stage");
         demo.Do("Mail", _ => menu!.IsOpen = false);
+    }
+
+    private static bool CanCapture(nint hwnd)
+    {
+        try { using var viewer = new Viewer(hwnd); return true; }
+        catch (Exception e) when (e is ArgumentException or System.Runtime.InteropServices.COMException) { return false; }
     }
 
     private static ControlTemplate Plain(uint rgb)
@@ -150,9 +159,17 @@ internal static unsafe class Checks
         demo.Do("Mail", _ => Input.SetWindowDisplayAffinity(new System.Windows.Interop.WindowInteropHelper(_).Handle, 0x11));
         app.Switch("Mail");
         UiTour.Wait(1200);
-        UiTour.Expect(app.Has(s_text["row.protected"]), "a protected window is explained");
+        bool refused = app.Has(s_text["row.failed"]);
+        UiTour.Expect(refused || app.Has(s_text["row.protected"]), "a protected window is explained");
         app.Shot(Path.Combine(s_shots, "state-protected.png"));
         demo.Do("Mail", _ => Input.SetWindowDisplayAffinity(new System.Windows.Interop.WindowInteropHelper(_).Handle, 0));
+        if (refused)
+        {
+            // Some Windows versions refuse to capture it at all. Then the curtain must be down.
+            UiTour.Expect(app.Has(s_text["panel.lift"]), "the curtain covers a stage with a window that failed");
+            app.Switch("Mail");
+            app.Click(s_text["panel.lift"]);
+        }
 
         using var viewer = new Viewer(stage);
         UiTour.Expect(WaitForColor(viewer, 0x3B7C93, true, 2000) is not null, "both windows are on the stage");

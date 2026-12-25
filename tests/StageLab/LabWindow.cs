@@ -29,7 +29,8 @@ internal sealed unsafe partial class LabWindow
     {
         Register();
         uint style = Native.WS_POPUP | (frame ? Native.WS_CAPTION | Native.WS_THICKFRAME : 0) | 0x00020000;
-        uint ex = Native.WS_EX_NOACTIVATE | (topmost ? 8u : 0);
+        // Older Windows versions only capture windows that belong on the taskbar.
+        uint ex = Native.WS_EX_NOACTIVATE | (topmost ? 8u : 0) | (owner == 0 && !topmost ? Native.WS_EX_APPWINDOW : 0);
         s_pending = (rgb, pattern);
         nint hwnd = Native.CreateWindowEx(ex, ClassName, title, style, at.X, at.Y, at.Width, at.Height, owner, 0, Native.GetModuleHandle(0), 0);
         if (hwnd == 0) throw new InvalidOperationException("Could not create a test window.");

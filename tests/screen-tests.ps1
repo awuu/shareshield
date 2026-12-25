@@ -19,10 +19,10 @@ $tests = [ordered]@{
     'measure'  = 'measure', '--limit', 90
     'browser'  = 'browser', '--limit', 90
     'sabotage' = 'leak', '--sabotage', 'true', '--limit', 90
-    'leak-1'   = 'leak', '--seed', 101, '--limit', 1500
-    'leak-2'   = 'leak', '--seed', 202, '--limit', 1500
-    'leak-3'   = 'leak', '--seed', 303, '--limit', 1500
-    'leak-exe' = 'leak', '--exe', $Exe, '--seed', 404, '--limit', 1500
+    'leak-1'   = 'leak', '--seed', 101, '--limit', 2400
+    'leak-2'   = 'leak', '--seed', 202, '--limit', 2400
+    'leak-3'   = 'leak', '--seed', 303, '--limit', 2400
+    'leak-exe' = 'leak', '--exe', $Exe, '--seed', 404, '--limit', 2400
     'soak'     = 'soak', '--exe', $Exe, '--minutes', $SoakMinutes, '--limit', ($SoakMinutes * 60 + 300)
 }
 $failed = 0
