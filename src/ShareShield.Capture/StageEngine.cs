@@ -32,6 +32,7 @@ public sealed unsafe class StageEngine : IDisposable
     private readonly FramePacer _pacer = new();
     private readonly Dictionary<WindowKey, WindowCapture> _captures = [];
     private readonly HashSet<WindowKey> _failed = [];
+    private readonly HashSet<WindowKey> _missingMenus = [];
 
     private volatile StageWindow _window = null!;
     private StageRenderer? _renderer;
@@ -285,7 +286,8 @@ public sealed unsafe class StageEngine : IDisposable
     {
         var wanted = new HashSet<WindowKey>(_model.Selected.Where(k => !_failed.Contains(k)));
         foreach (var placement in frame.BottomToTop)
-            if (placement.IsPopup) wanted.Add(placement.Key);
+            if (placement.IsPopup && !_missingMenus.Contains(placement.Key)) wanted.Add(placement.Key);
+        _missingMenus.RemoveWhere(k => desktop.Windows.All(w => w.Key != k));
 
         foreach (var key in _captures.Keys.Where(k => !wanted.Contains(k)).ToList())
         {
@@ -322,7 +324,11 @@ public sealed unsafe class StageEngine : IDisposable
     private void ReportFailure(WindowKey key)
     {
         // A menu that cannot be captured is simply missing. A chosen window is worth stopping for.
-        if (!_model.Selected.Contains(key)) return;
+        if (!_model.Selected.Contains(key))
+        {
+            _missingMenus.Add(key);
+            return;
+        }
         _failed.Add(key);
         Lower(CurtainReason.CaptureFailed);
     }
