@@ -1,0 +1,69 @@
+name: Release check
+
+# Started by hand after a release. Downloads the published files like a visitor and tries them.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to check
+        default: v1.0.0
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Download and compare checksums
+        shell: pwsh
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          New-Item -ItemType Directory release | Out-Null
+          $page = "https://github.com/${env:GITHUB_REPOSITORY}/releases/download/$env:TAG"
+          Invoke-WebRequest "$page/SHA256SUMS.txt" -OutFile release/SHA256SUMS.txt
+          foreach ($line in Get-Content release/SHA256SUMS.txt) {
+              $hash, $name = $line -split '\s+', 2
+              Invoke-WebRequest "$page/$name" -OutFile "release/$name"
+              if ((Get-FileHash "release/$name").Hash -ne $hash) { throw "$name has another checksum." }
+              "$name  ok"
+          }
+      - name: Portable program
+        shell: powershell
+        run: .\tests\screen-tests.ps1 -Exe (Get-ChildItem release\ShareShield-Portable-*.exe).FullName -Only check-1, check-2
+      - name: Install, start, uninstall
+        shell: powershell
+        run: |
+          $setup = (Get-ChildItem release\ShareShield-Setup-*.exe).FullName
+          $p = Start-Process $setup '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LANG=polish' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "The installer ended with $($p.ExitCode)." }
+          $keys = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
+          $entry = Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object DisplayName -like 'ShareShield*'
+          if (-not $entry) { throw 'Windows does not list the program.' }
+          $folder = $entry.InstallLocation
+          "Installed $($entry.DisplayName) $($entry.DisplayVersion)"
+          $app = Start-Process (Join-Path $folder 'ShareShield.exe') -PassThru
+          Start-Sleep 8
+          if ($app.HasExited) { throw 'The installed program ended by itself.' }
+          $app.Refresh()
+          "Window: '$($app.MainWindowTitle)'"
+          if ($app.MainWindowHandle -eq 0) { throw 'The installed program shows no window.' }
+          Start-Process ($entry.UninstallString -replace '"', '') '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+          Start-Sleep 5
+          if (Get-Process ShareShield -ErrorAction SilentlyContinue) { throw 'The program still runs.' }
+          if (Test-Path (Join-Path $folder 'ShareShield.exe')) { throw 'The program file is still there.' }
+          if ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').PSObject.Properties.Name -contains 'ShareShield') { throw 'Autostart is still there.' }
+          if (Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu", "$env:ProgramData\Microsoft\Windows\Start Menu" -Recurse -Filter 'ShareShield*') { throw 'The menu entry is still there.' }
+          'Uninstalled without leftovers.'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: release-check-${{ github.run_number }}
+          path: TestResults/screen
+          retention-days: 7
