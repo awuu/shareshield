@@ -25,7 +25,10 @@ internal static unsafe class Recording
         demo.Do("Quarterly plan", w => (w.Left, w.Top) = (40, 40));
         demo.Do("Travel guide", w => (w.Left, w.Top) = (600, 215));
 
+        long started = Stopwatch.GetTimestamp();
         using var app = new AppDriver(o.Get("exe", ""), new AppSettings { Language = "en", RunInBackground = false, SeenIntroduction = true, Theme = ThemeChoice.Light }.ToJson());
+        app.Find("Quarterly plan");
+        Console.WriteLine($"The panel was ready after {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms.");
         app.Switch("Quarterly plan");
         app.Switch("Travel guide");
         app.Click("Open stage");
