@@ -21,6 +21,7 @@ public partial class App : Application
         _single = new Mutex(true, @"Local\ShareShield.Single" + scope, out bool first);
         if (!first)
         {
+            Win32.AllowSetForegroundWindow(-1); // Windows lets only the newest program come to the front.
             _show.Set();
             Shutdown();
             return;

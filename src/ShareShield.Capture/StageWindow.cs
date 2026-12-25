@@ -126,6 +126,12 @@ internal sealed unsafe class StageWindow : IDisposable
             case Native.WM_CLOSE:
                 CloseRequested?.Invoke();
                 return 0;
+            // A minimised window sends no picture to the meeting, so the stage refuses to be minimised, moved or resized.
+            case Native.WM_SYSCOMMAND when (w & 0xFFF0) is 0xF020 or 0xF010 or 0xF000 or 0xF030:
+                return 0;
+            case Native.WM_SIZE when w == 1:
+                Native.ShowWindowAsync(hwnd, 4); // SW_SHOWNOACTIVATE
+                return 0;
             case Native.WM_MOUSEACTIVATE:
                 return 3; // MA_NOACTIVATE
             case Native.WM_WINDOWPOSCHANGING:

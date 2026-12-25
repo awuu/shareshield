@@ -42,6 +42,7 @@ internal static unsafe partial class Win32
     [LibraryImport("user32")] public static partial uint GetDpiForSystem();
     [LibraryImport("user32")] [return: MarshalAs(UnmanagedType.Bool)] public static partial bool DestroyIcon(nint icon);
     [LibraryImport("user32")] [return: MarshalAs(UnmanagedType.Bool)] public static partial bool SetForegroundWindow(nint hwnd);
+    [LibraryImport("user32")] public static partial int AllowSetForegroundWindow(int pid);
     [LibraryImport("user32", EntryPoint = "SendMessageTimeoutW")] public static partial nint SendMessageTimeout(nint hwnd, uint msg, nuint w, nint l, uint flags, uint ms, out nint result);
     [LibraryImport("user32", EntryPoint = "GetClassLongPtrW")] public static partial nint GetClassLongPtr(nint hwnd, int index);
     [LibraryImport("user32", EntryPoint = "GetWindowLongW")] public static partial int GetWindowLong(nint hwnd, int index);

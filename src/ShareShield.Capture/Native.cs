@@ -9,7 +9,7 @@ internal static unsafe partial class Native
     public const uint WS_EX_TOOLWINDOW = 0x80, WS_EX_APPWINDOW = 0x40000, WS_EX_NOACTIVATE = 0x08000000, WS_EX_NOREDIRECTIONBITMAP = 0x00200000;
     public const int GWL_STYLE = -16, GWL_EXSTYLE = -20;
     public const uint GW_OWNER = 4, GA_ROOT = 2;
-    public const uint WM_CLOSE = 0x10, WM_DISPLAYCHANGE = 0x7E, WM_WINDOWPOSCHANGING = 0x46, WM_MOUSEACTIVATE = 0x21,
+    public const uint WM_CLOSE = 0x10, WM_SIZE = 5, WM_SYSCOMMAND = 0x112, WM_DISPLAYCHANGE = 0x7E, WM_WINDOWPOSCHANGING = 0x46, WM_MOUSEACTIVATE = 0x21,
         WM_POWERBROADCAST = 0x218, WM_WTSSESSION_CHANGE = 0x2B1, WM_SETCURSOR = 0x20;
     public const uint SWP_NOSIZE = 1, SWP_NOMOVE = 2, SWP_NOZORDER = 4, SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40, SWP_HIDEWINDOW = 0x80;
     public const nint HWND_BOTTOM = 1;
@@ -48,6 +48,7 @@ internal static unsafe partial class Native
     [LibraryImport("user32")] [return: MarshalAs(UnmanagedType.Bool)] public static partial bool IsWindow(nint hwnd);
     [LibraryImport("user32")] [return: MarshalAs(UnmanagedType.Bool)] public static partial bool IsWindowVisible(nint hwnd);
     [LibraryImport("user32")] [return: MarshalAs(UnmanagedType.Bool)] public static partial bool IsIconic(nint hwnd);
+    [LibraryImport("user32")] public static partial int ShowWindowAsync(nint hwnd, int command);
     [LibraryImport("user32")] public static partial nint GetWindow(nint hwnd, uint command);
     [LibraryImport("user32")] public static partial nint GetAncestor(nint hwnd, uint flags);
     [LibraryImport("user32")] public static partial nint GetForegroundWindow();
