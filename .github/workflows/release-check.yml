@@ -41,7 +41,7 @@ jobs:
         shell: powershell
         run: |
           $setup = (Get-ChildItem release\ShareShield-Setup-*.exe).FullName
-          $p = Start-Process $setup '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LANG=polish' -Wait -PassThru
+          $p = Start-Process $setup '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LANG=pl' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "The installer ended with $($p.ExitCode)." }
           $keys = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
           $entry = Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object DisplayName -like 'ShareShield*'
