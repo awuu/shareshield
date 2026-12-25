@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md)
 
-All windows in these pictures are samples.
+The pictures show real programs on an empty test computer: LibreOffice, Microsoft Edge with a page of the U.S. National Park Service, and Notepad. The texts in the spreadsheet, the notes and the message are made up.
 
 ## 1. First start
 
@@ -24,7 +24,7 @@ Press **Open stage**. In your meeting app, share the window called **ShareShield
 
 This is what others get:
 
-<img src="images/stage.png" width="620" alt="The stage with two sample windows on a plain background">
+<img src="images/stage.png" width="620" alt="The stage with a spreadsheet and a browser on a plain background">
 
 You can move, resize and cover windows as usual. A small label on your screen reminds you that the stage is on.
 

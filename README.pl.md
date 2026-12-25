@@ -4,7 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md)
 
-![Po lewej pulpit z prywatną wiadomością i czatem. Po prawej scena, na której ich nie ma.](docs/images/demo.gif)
+![Po lewej pulpit, na którym pojawiają się powiadomienie i prywatne notatki. Po prawej scena, na której ich nie ma.](docs/images/demo.gif)
 
 **[Pobierz na Windowsa](../../releases/latest)**
 
