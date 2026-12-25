@@ -1,6 +1,6 @@
 # Runs every test that needs the real screen, one after another. Windows open and move by themselves.
 # Leave the computer alone while it runs. Results and pictures go to TestResults\screen.
-param([string]$Exe = "$PSScriptRoot\..\publish\app\ShareShield.exe", [int]$SoakMinutes = 120)
+param([string]$Exe = "$PSScriptRoot\..\publish\app\ShareShield.exe", [int]$SoakMinutes = 120, [string[]]$Only = @())
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $out = Join-Path $root 'TestResults\screen'
@@ -27,6 +27,7 @@ $tests = [ordered]@{
 }
 $failed = 0
 foreach ($name in $tests.Keys) {
+    if ($Only.Count -gt 0 -and $name -notin $Only) { continue }
     if ($name -eq 'soak' -and $SoakMinutes -le 0) { continue }
     $p = Start-Process $lab $tests[$name] -NoNewWindow -Wait -PassThru -RedirectStandardOutput "$out\$name.txt" -RedirectStandardError "$out\$name.err.txt"
     if ($p.ExitCode -ne 0) { $failed++ }
