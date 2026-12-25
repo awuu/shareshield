@@ -6,7 +6,7 @@ public static class AppInfo
     public const string Author = "Adrian Wolszczak";
 
     /// <summary>The author's GitHub page. The link is hidden while this is empty.</summary>
-    public const string GitHubUrl = "";
+    public const string GitHubUrl = "https://github.com/awuu";
 
     public static string Version => typeof(AppInfo).Assembly.GetName().Version!.ToString(3);
     public static string ExePath => Environment.ProcessPath!;
