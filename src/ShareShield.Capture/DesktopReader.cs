@@ -68,7 +68,8 @@ public static unsafe class DesktopReader
             {
                 IsMinimized = Native.IsIconic(hwnd),
                 IsProtected = Native.GetWindowDisplayAffinity(hwnd, out uint affinity) && affinity != 0,
-                IsElevated = IsElevated(pid),
+                // Only a problem when this program has fewer rights than the other one.
+                IsElevated = !Environment.IsPrivilegedProcess && IsElevated(pid),
             };
             if (onlyProgram is null || info.ProgramName.Equals(onlyProgram, StringComparison.OrdinalIgnoreCase)) result.Add(info);
         }
