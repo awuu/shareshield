@@ -234,7 +234,8 @@ internal static unsafe class Checks
         UiTour.Expect(RunValue is null, "autostart is off before the test");
         using (var app = Start(background: true, "--background"))
         {
-            UiTour.Wait(2500);
+            for (int i = 0; i < 150 && RunValue is null; i++) UiTour.Wait(100);
+            UiTour.Wait(1500);
             UiTour.Expect(!Finder.WindowsOf(app.Process.Id).Any(w => w.Height > 200), "a background start shows no window");
             UiTour.Expect(RunValue is string run && run.EndsWith("\" --background") && run.Contains("ShareShield"), "autostart is registered");
             var before = app.Process.TotalProcessorTime;
