@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(WindowsTfm)</TargetFramework>
+    <SupportedOSPlatformVersion>$(WindowsMin)</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="StageLab" />
+    <ProjectReference Include="..\ShareShield.Core\ShareShield.Core.csproj" />
+    <PackageReference Include="Vortice.Direct3D11" Version="3.9.0" />
+    <PackageReference Include="Vortice.D3DCompiler" Version="3.9.0" />
+    <EmbeddedResource Include="Shaders\Stage.hlsl" LogicalName="Stage.hlsl" />
+  </ItemGroup>
+</Project>
