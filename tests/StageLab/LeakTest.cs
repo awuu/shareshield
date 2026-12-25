@@ -41,7 +41,7 @@ internal static unsafe class LeakTest
         for (int i = 0; i < 3; i++) chosen.Add((LabWindow.Create($"Lab {i + 1}", Calm[i], Place(random, screen), frame: i == 1), Calm[i]));
         for (int i = 0; i < 3; i++) secrets.Add(LabWindow.Create($"Lab secret {i}", Secret, Place(random, screen)));
 
-        using IStageHost host = new EngineHost(chosen.Select(c => c.Window), fast: true);
+        using IStageHost host = o.Has("exe") ? new ExeHost(o.Get("exe", ""), [.. chosen.Select(c => c.Window)]) : new EngineHost(chosen.Select(c => c.Window), fast: true);
         if (sabotage) host.Select(secrets[0]);
         using var viewer = new Viewer(host.StageHandle);
 
@@ -100,7 +100,7 @@ internal static unsafe class LeakTest
             else if (dice < 70 && chosen.Count < 4 && host.CanSelect)
             {
                 uint color = Calm.First(c => chosen.All(x => x.Color != c));
-                var window = LabWindow.Create("Lab new", color, Place(random, screen));
+                var window = LabWindow.Create($"Lab new {actions}", color, Place(random, screen));
                 chosen.Add((window, color));
                 host.Select(window);
             }

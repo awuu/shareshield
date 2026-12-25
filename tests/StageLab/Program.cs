@@ -13,6 +13,8 @@ try
         "shot" => Shot(options),
         "icon" => IconMaker.Run(options),
         "tour" => UiTour.Run(options),
+        "check" => Checks.Run(options),
+        "soak" => Soak.Run(options),
         _ => Help(),
     };
 }
@@ -37,6 +39,10 @@ static int Help()
           measure [--seconds 20]                         delay, frame rate and processor use
           browser [--seconds 15]                         shares the covered stage through getDisplayMedia
           leak    [--frames 10000] [--seed 1] [--sabotage true]
+          leak    --exe ShareShield.exe                  the same with the finished program
+          soak    --exe ShareShield.exe [--minutes 120]  memory and processor use over a long time
+          check   --exe ShareShield.exe [--only "menus"] behaviour of the finished program
+          tour    --exe ShareShield.exe --out folder     walks through every view and saves pictures
           shot    --title T --out file.png
         """);
     return 1;

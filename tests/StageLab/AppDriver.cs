@@ -63,7 +63,7 @@ internal sealed class AppDriver : IDisposable
 
     public nint PillHandle => Finder.WindowsOf(Process.Id).FirstOrDefault(w => w.Title == PanelTitle && w.Height < 100).Handle;
 
-    public AutomationElement Find(string name, ControlType? type = null, int timeoutMs = 6000)
+    public AutomationElement Find(string name, ControlType? type = null, int timeoutMs = 15_000)
     {
         long end = Environment.TickCount64 + timeoutMs;
         Condition condition = new PropertyCondition(AutomationElement.NameProperty, name);
@@ -73,7 +73,8 @@ internal sealed class AppDriver : IDisposable
             if (Panel.FindFirst(TreeScope.Descendants, condition) is { } found) return found;
             Thread.Sleep(80);
         } while (Environment.TickCount64 < end);
-        throw new TimeoutException($"'{name}' is not in the panel.");
+        var there = Panel.FindAll(TreeScope.Descendants, Condition.TrueCondition).Cast<AutomationElement>().Select(e => e.Current.Name).Where(n => n.Length > 0).Distinct();
+        throw new TimeoutException($"'{name}' is not in the panel. There is: {string.Join(" | ", there)}");
     }
 
     public bool Has(string name) => Panel.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, name)) is not null;

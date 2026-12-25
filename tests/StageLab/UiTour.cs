@@ -125,10 +125,10 @@ internal sealed class DemoDesktop : IDisposable
         {
             _dispatcher = Dispatcher.CurrentDispatcher;
             var area = SystemParameters.WorkArea;
-            Add(DemoWindows.Mail(), area.Width - 620, 60);
-            Add(DemoWindows.Slides(), 70, 70);
-            Add(DemoWindows.Browser(), 560, 330);
-            Add(DemoWindows.Chat(), area.Width - 470, area.Height - 560);
+            Add(DemoWindows.Mail(), area.Width - 590, 20);
+            Add(DemoWindows.Slides(), 40, 40);
+            Add(DemoWindows.Browser(), 560, 220);
+            Add(DemoWindows.Chat(), area.Width - 350, area.Height - 350);
             ready.Set();
             Dispatcher.Run();
         });

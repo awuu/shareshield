@@ -40,6 +40,18 @@ internal static unsafe class Finder
     }
 
     /// <summary>Visible top-level windows of one process.</summary>
+    public static string ClassOf(nint hwnd)
+    {
+        char* text = stackalloc char[256];
+        return new string(text, 0, Native.GetClassName(hwnd, text, 256));
+    }
+
+    public static string TitleOf(nint hwnd)
+    {
+        char* text = stackalloc char[256];
+        return new string(text, 0, Native.InternalGetWindowText(hwnd, text, 256));
+    }
+
     public static List<(nint Handle, string Title, int Height)> WindowsOf(int pid)
     {
         var found = new List<(nint, string, int)>();

@@ -10,16 +10,16 @@ internal static class DemoWindows
 {
     private static readonly FontFamily Font = new("Segoe UI");
 
-    public static Window Slides() => Make("Quarterly plan", 980, 620, "#F7F4EE", Rows(
+    public static Window Slides() => Make("Quarterly plan", 820, 540, "#F7F4EE", Rows(
         Text("Quarterly plan", 44, "#22313F", bold: true), Text("Three things we will finish by March", 20, "#5A6B78"), Gap(26),
-        Bars(("Website", 0.82, "#2E7D6B"), ("Mobile app", 0.55, "#D08A2E"), ("Help centre", 0.34, "#4A6FA5"))), new Thickness(64, 52, 64, 40));
+        Bars(("Website", 0.82, "#2E7D6B"), ("Mobile app", 0.55, "#D08A2E"), ("Help centre", 0.34, "#4A6FA5"))), new Thickness(56, 36, 56, 20));
 
-    public static Window Browser() => Make("Travel guide", 860, 580, "#FFFFFF", Rows(
+    public static Window Browser() => Make("Travel guide", 620, 440, "#FFFFFF", Rows(
         new Border { Background = Brush("#EEF1F3"), CornerRadius = new(16), Height = 32, Padding = new(14, 6, 14, 0), Child = Text("example.com/lake-district", 13, "#54626D") }, Gap(20),
         Scenery(), Gap(18), Text("A weekend by the lake", 28, "#1F2D37", bold: true), Gap(6),
         Text("Quiet trails, small ferries and the best places for breakfast.", 16, "#5A6B78")), new Thickness(28, 20, 28, 20));
 
-    public static Window Chat() => Make("Team chat", 420, 520, "#FBFBFD", Rows(
+    public static Window Chat() => Make("Team chat", 330, 330, "#FBFBFD", Rows(
         Bubble("Alex", "Did you see the surprise party plan?", "#E9E7F5"), Bubble("Sam", "Yes! Do not tell Robin.", "#E9E7F5"),
         Bubble("You", "My lips are sealed.", "#D8EBDD"), Bubble("Alex", "Cake arrives at five.", "#E9E7F5")), new Thickness(18));
 
@@ -55,7 +55,7 @@ internal static class DemoWindows
             panel.Children.Add(Text($"{name}  {part:P0}", 17, "#22313F"));
             var track = new Grid { Height = 26, Margin = new(0, 7, 0, 20) };
             track.Children.Add(new Border { Background = Brush("#E6E0D4"), CornerRadius = new(6) });
-            track.Children.Add(new Border { Background = Brush(color), CornerRadius = new(6), HorizontalAlignment = HorizontalAlignment.Left, Width = 830 * part });
+            track.Children.Add(new Border { Background = Brush(color), CornerRadius = new(6), HorizontalAlignment = HorizontalAlignment.Left, Width = 680 * part });
             panel.Children.Add(track);
         }
         return panel;
