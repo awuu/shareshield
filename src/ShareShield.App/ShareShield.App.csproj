@@ -18,8 +18,8 @@
   <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
+    <!-- Not compressed on purpose: unpacking at every start costs seconds and memory. The installer compresses the file anyway. -->
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <PublishReadyToRun>true</PublishReadyToRun>
     <!-- .NET itself is already compiled. Compiling it again takes many minutes and gains nothing. -->
     <PublishReadyToRunComposite>false</PublishReadyToRunComposite>
