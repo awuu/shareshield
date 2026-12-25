@@ -4,7 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md)
 
-![ShareShield](docs/images/panel-light.png)
+![Po lewej pulpit z prywatną wiadomością i czatem. Po prawej scena, na której ich nie ma.](docs/images/demo.gif)
 
 **[Pobierz na Windowsa](../../releases/latest)**
 
@@ -14,6 +14,10 @@ Udostępniasz ekran i nagle wszyscy widzą prywatną wiadomość. ShareShield da
 - Podgląd na żywo pokazuje dokładnie to, co widzą inni.
 - `Win + Alt + C` opuszcza kurtynę, a `Win + Alt + S` otwiera panel.
 - Kurtyna opada też sama po zablokowaniu ekranu, uśpieniu albo błędzie.
+
+<img src="docs/images/panel-pl.png" width="300" alt="Panel z otwartą sceną">
+
+[Instrukcja ze zrzutami (po angielsku)](docs/guide.md)
 
 ## Instalacja
 

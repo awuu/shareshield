@@ -4,7 +4,7 @@
 
 [English](README.md) · [Polski](README.pl.md) · [Русский](README.ru.md)
 
-![ShareShield](docs/images/panel-light.png)
+![左侧是出现私人消息和聊天的桌面，右侧是看不到它们的舞台。](docs/images/demo.gif)
 
 **[下载 Windows 版](../../releases/latest)**
 
@@ -14,6 +14,10 @@
 - 实时预览显示其他人看到的画面。
 - `Win + Alt + C` 放下幕布，`Win + Alt + S` 打开面板。
 - 锁屏、睡眠或出错时，幕布会自动放下。
+
+<img src="docs/images/panel-zh.png" width="300" alt="舞台已打开的面板">
+
+[图文指南（英文）](docs/guide.md)
 
 ## 安装
 

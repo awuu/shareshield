@@ -6,7 +6,9 @@
 
 [Polski](README.pl.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md)
 
-**[Download for Windows](../../releases/latest)** (installer or portable, about 75 MB)
+![On the left a desktop where a private message and a chat appear. On the right the stage, where neither shows up. Then the curtain covers the stage.](docs/images/demo.gif)
+
+**[Download for Windows](../../releases/latest)** (installer 51 MB, or portable 185 MB) · [How to use it](docs/guide.md)
 
 ## The problem
 
@@ -22,9 +24,9 @@ ShareShield gives you a separate window called the stage. You choose which windo
 - **Two layouts.** Windows as they are on your screen, or only the active one.
 - **English, Polish, Simplified Chinese and Russian.** Light and dark theme.
 
-| Light | Dark |
-|---|---|
-| ![The panel in the light theme](docs/images/panel-light.png) | ![The panel in the dark theme](docs/images/panel-dark.png) |
+| Light | Dark | Curtain down |
+|---|---|---|
+| <img src="docs/images/panel-light.png" width="270" alt="The panel in the light theme"> | <img src="docs/images/panel-dark.png" width="270" alt="The panel in the dark theme"> | <img src="docs/images/curtain.png" width="270" alt="The panel with the curtain down"> |
 
 ## Install
 
