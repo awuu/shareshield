@@ -25,7 +25,7 @@ internal static unsafe class Checks
         var checks = new (string Name, Action<DemoDesktop> Run)[]
         {
             ("curtain shortcut", CurtainShortcut), ("interruptions", Interruptions), ("menus", Menus), ("window states", WindowStates),
-            ("keyboard", KeyboardUse), ("taken shortcuts", TakenShortcuts), ("background work", Background), ("single copy", SingleCopy),
+            ("keyboard", KeyboardUse), ("taken shortcuts", TakenShortcuts), ("background work", Background), ("single copy", SingleCopy), ("quit", Quit),
             ("start time", StartTime), ("crash", Crash), ("scaling", Scaling), ("live language", LiveLanguage),
         };
         int failed = 0;
@@ -264,6 +264,18 @@ internal static unsafe class Checks
         UiTour.Expect(second.WaitForExit(8000), "the second copy ends");
         for (int i = 0; i < 30 && Input.GetForegroundWindow() != app.PanelHandle; i++) UiTour.Wait(100);
         UiTour.Expect(Input.GetForegroundWindow() == app.PanelHandle, $"the first copy comes to the front, not window class '{Finder.ClassOf(Input.GetForegroundWindow())}'");
+    }
+
+    private static void Quit(DemoDesktop demo)
+    {
+        using var app = Start(background: true);
+        app.Find("Mail");
+        using var second = app.Start("--quit");
+        UiTour.Expect(second.WaitForExit(10_000), "the quitting copy ends");
+        UiTour.Expect(app.Process.HasExited && app.Process.ExitCode == 0, "the running copy closed normally");
+        UiTour.Wait(200);
+        UiTour.Expect(RunValue is not null, "closing keeps background work turned on");
+        Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true)!.DeleteValue("ShareShield", false);
     }
 
     private static void StartTime(DemoDesktop demo)

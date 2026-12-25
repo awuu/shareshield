@@ -15,6 +15,7 @@ try
         "tour" => UiTour.Run(options),
         "check" => Checks.Run(options),
         "soak" => Soak.Run(options),
+        "gif" => Recording.Run(options),
         _ => Help(),
     };
 }
