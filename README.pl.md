@@ -8,6 +8,8 @@
 
 **[Pobierz na Windowsa](../../releases/latest)**
 
+> Pierwsze wydanie jest w trakcie testów i jeszcze go nie ma.
+
 Udostępniasz ekran i nagle wszyscy widzą prywatną wiadomość. ShareShield daje Ci osobne okno, czyli scenę. Wybierasz, które okna się na niej pojawią, i udostępniasz scenę w rozmowie. Reszta zostaje u Ciebie.
 
 - Nowe okna, powiadomienia i czaty są poza sceną, dopóki ich nie włączysz.
