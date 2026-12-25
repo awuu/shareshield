@@ -1,39 +1,104 @@
+<p align="center"><img src="docs/images/logo.png" width="96" alt="ShareShield logo: an open stage curtain"></p>
+
 # ShareShield
 
 **Share a clean stage, not your whole screen.**
 
-> Status: in development. Nothing to download yet. This page describes the planned version 1.0.
+[Polski](README.pl.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md)
 
-You share your screen, and a private message pops up in front of everyone.
+![On the left a desktop where a private message and a chat appear. On the right the stage, where neither shows up.](docs/images/demo.gif)
 
-ShareShield gives you a separate window called the stage. You choose which apps appear on it and share that window in your call. You keep working on your normal desktop, and new windows and notifications stay off the stage.
+**[Download for Windows](../../releases/latest)** (installer or portable, about 75 MB)
 
-## Planned for 1.0
+## The problem
 
-- Pick the windows people can see, with a live preview of exactly what they get
-- Drop the curtain with one shortcut when you need a moment
-- Show windows as they are on your screen, or only the active one
-- English, Polish, Simplified Chinese and Russian
-- Runs in the background, or only when you open it
+You share your screen, and a private message pops up in front of everyone. Sharing one window avoids that, but then you cannot switch between programs without stopping.
 
-## Privacy
+ShareShield gives you a separate window called the stage. You choose which windows appear on it and share the stage in your call. Everything else stays off it.
 
-- Only the windows you choose are captured, and only while the stage is open.
-- Frames stay in memory. Nothing is recorded or sent anywhere.
-- ShareShield doesn't inject code into other apps.
+## What it does
 
-## Limits
+- **Only what you chose.** New windows, notifications and chats are always off stage until you turn them on.
+- **Live preview.** The panel shows the finished stage, exactly as others get it.
+- **Curtain.** One shortcut hides everything when you need a moment. It also comes down by itself when the screen locks, the computer sleeps or something fails, and stays down until you lift it.
+- **Two layouts.** Windows as they are on your screen, or only the active one.
+- **English, Polish, Simplified Chinese and Russian.** Light and dark theme.
 
-- **Share the stage window, not your entire screen.** ShareShield can't protect a full-screen share.
-- Anything private inside a window you put on the stage, such as another browser tab, will be visible.
-- Windows 10 version 2004 or later, and Windows 11.
+| Light | Dark |
+|---|---|
+| ![The panel in the light theme](docs/images/panel-light.png) | ![The panel in the dark theme](docs/images/panel-dark.png) |
+
+## Install
+
+1. Download `ShareShield-Setup` from the [latest release](../../releases/latest). It needs no administrator rights.
+2. Windows may say "Windows protected your PC". The program has no paid signing certificate, so SmartScreen does not know it. Choose **More info**, then **Run anyway**. You can compare the file with `SHA256SUMS.txt` first.
+3. Choose your windows, open the stage, and pick **ShareShield Stage** in your meeting app.
+
+`ShareShield-Portable` is a single file that runs without installing and keeps its settings next to itself.
+
+Works on Windows 11 and Windows 10 version 2004 or later, 64-bit. Developed and tested on Windows 11.
+
+## Shortcuts and background
+
+| Shortcut | Action |
+|---|---|
+| `Win + Alt + S` | Open the panel |
+| `Win + Alt + C` | Lower or lift the curtain |
+
+If another program already uses one of them, ShareShield switches to `Ctrl + Alt + Shift + S` or `C` and tells you in settings. You can also record your own.
+
+On first start you decide whether the app runs in the background. If you say no, nothing starts with Windows and nothing stays after you close the window.
+
+## Privacy and limits
+
+- Only the windows you choose are captured. The whole screen never is.
+- Pictures stay in memory. Nothing is recorded or sent, and the app makes no network connections.
+- ShareShield does not inject code into other programs or change their windows.
+
+What it cannot do:
+
+- **Share the stage window, not your entire screen.** ShareShield cannot protect a full-screen share.
+- Anything private inside a window you chose, such as another browser tab, is visible.
+- Sound is not part of the stage. Your meeting app handles it.
+- Windows that block capture, such as some video players, appear black.
+- Some programs stop redrawing when other windows cover them completely, so their picture may freeze until they are visible again.
+- Menus reach the stage only when it is certain they belong to a chosen window. Some custom menus stay hidden.
+
+### Tested with
+
+| Program | Result |
+|---|---|
+| Chrome, sharing a window through `getDisplayMedia` on a local test page | Works, also when other windows cover the stage |
+| Microsoft Teams | Not tested |
+| Zoom | Not tested |
+| Google Meet | Not tested |
+| Discord | Not tested |
+| OBS Studio | Not tested |
+
+Check a new meeting app in a test call before you rely on it.
 
 ## How is this different?
 
-[Hidely](https://github.com/agenticsymphony-tech/Hidely) and [Invisiwind](https://github.com/radiantly/Invisiwind) hide the windows you pick from a full-screen share. If you must share your entire screen, use one of them.
+[Hidely](https://github.com/CodingRule/Hidely) and [Invisiwind](https://github.com/radiantly/Invisiwind) hide the windows you pick from a full-screen share. If you must share your entire screen, use one of them.
 
-ShareShield works the other way round: nothing is visible until you add it.
+ShareShield works the other way round: nothing is visible until you add it, so a window you forgot about cannot slip in. The price is that you must share the stage window.
+
+If you show only one program, sharing that single window in your meeting app is simpler and needs no extra tool.
+
+## How it works
+
+Every chosen window is captured on its own with Windows.Graphics.Capture. Direct3D 11 puts the pictures together in the stage window, which lies below all other windows and has the size of your monitor, so text stays sharp. Chosen windows are recognised by handle, process and start time, so a new window that reuses an old handle does not get in.
+
+The rules that decide what may be on the stage live in `ShareShield.Core`, without any Windows code, and have their own tests. `tests/StageLab` opens artificial windows and checks the running program: secret windows are pure magenta, and the leak test looks for that colour in every pixel of every stage picture.
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download):
+
+```powershell
+dotnet run --project src/ShareShield.App
+dotnet test tests/ShareShield.Core.Tests
+.\build.ps1   # portable program and installer, needs Inno Setup 6
+```
 
 ## License
 
-MIT
+[MIT](LICENSE). The app includes the [Golos Text](https://github.com/googlefonts/golos-text) typeface under the SIL Open Font License. The Chinese installer texts come from [kira-96](https://github.com/kira-96/Inno-Setup-Chinese-Simplified-Translation) under MIT.
