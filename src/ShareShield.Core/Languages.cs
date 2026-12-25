@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace ShareShield.Core;
 
@@ -11,7 +12,7 @@ public sealed record Language(string Code, string NativeName)
 }
 
 /// <summary>Texts of one language.</summary>
-public sealed class LanguagePack
+public sealed partial class LanguagePack
 {
     public static readonly IReadOnlyList<Language> All =
         [new("en", "English"), new("pl", "Polski"), new("zh-CN", "简体中文"), new("ru", "Русский")];
@@ -22,6 +23,9 @@ public sealed class LanguagePack
     {
         Code = code;
         _texts = JsonSerializer.Deserialize<Dictionary<string, string>>(json) ?? [];
+        // Polish and Russian do not leave a one-letter word at the end of a line.
+        if (code is "pl" or "ru")
+            foreach (string key in _texts.Keys.ToList()) _texts[key] = ShortWord().Replace(_texts[key], "$1\u00A0");
     }
 
     public string Code { get; }
@@ -44,6 +48,9 @@ public sealed class LanguagePack
         string prefix = (culture ?? "").Split('-', '_')[0].ToLowerInvariant();
         return All.FirstOrDefault(l => l.Code.Split('-')[0] == prefix)?.Code ?? "en";
     }
+
+    [GeneratedRegex(@"(?<!\p{L})(\p{L}) ")]
+    private static partial Regex ShortWord();
 
     public static bool IsSupported(string? code) => All.Any(l => l.Code == code);
 }

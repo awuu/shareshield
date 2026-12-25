@@ -15,4 +15,5 @@
     <SolidColorBrush x:Key="Quiet" Color="#1F3337" />
     <SolidColorBrush x:Key="Knob" Color="#F4FAFA" />
     <SolidColorBrush x:Key="Edge" Color="#33E6F1F2" />
+    <SolidColorBrush x:Key="Chosen" Color="#3A5156" />
 </ResourceDictionary>

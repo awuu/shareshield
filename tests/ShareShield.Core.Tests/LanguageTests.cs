@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using ShareShield.Core;
 
@@ -8,8 +7,12 @@ public partial class LanguageTests
 {
     private static readonly string[] Forms = [".one", ".few", ".many", ".other"];
 
-    private static string Folder([CallerFilePath] string file = "") =>
-        Path.Combine(Path.GetDirectoryName(file)!, "..", "..", "src", "ShareShield.App");
+    private static string Folder()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(folder.FullName, "global.json"))) folder = folder.Parent!;
+        return Path.Combine(folder.FullName, "src", "ShareShield.App");
+    }
 
     private static LanguagePack Load(string code) => new(code, File.ReadAllText(Path.Combine(Folder(), "Locales", code + ".json")));
 
@@ -79,7 +82,7 @@ public partial class LanguageTests
     [GeneratedRegex(@"\{\w+\}")]
     private static partial Regex Placeholder();
 
-    [GeneratedRegex("""["' ]((?:panel|status|row|guide|notice|curtain|pill|tray|settings|welcome|unsupported)\.[a-z][A-Za-z.]*[A-Za-z])["'}]""")]
+    [GeneratedRegex("""["' ]((?:panel|status|row|guide|notice|curtain|pill|tray|settings(?!\.json)|welcome|unsupported)\.[a-z][A-Za-z.]*[A-Za-z])["'}]""")]
     private static partial Regex KeyInUse();
 }
 

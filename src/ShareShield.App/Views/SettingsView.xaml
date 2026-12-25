@@ -9,7 +9,7 @@
                 <Button x:Name="BackButton" Style="{StaticResource IconButton}" AutomationProperties.Name="{s:T settings.back}" ToolTip="{s:T settings.back}">
                     <Path Style="{StaticResource Icon}" Data="{StaticResource IconBack}" />
                 </Button>
-                <TextBlock Style="{StaticResource Title}" Text="{s:T settings.title}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                <TextBlock Style="{StaticResource Title}" Text="{s:T settings.title}" VerticalAlignment="Center" Margin="10,0,0,0" />
             </StackPanel>
             <Button x:Name="CloseButton" Style="{StaticResource IconButton}" HorizontalAlignment="Right" AutomationProperties.Name="{s:T panel.close}" ToolTip="{s:T panel.close}">
                 <Path Style="{StaticResource Icon}" Data="{StaticResource IconClose}" />

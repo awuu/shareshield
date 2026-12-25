@@ -21,6 +21,8 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <PublishReadyToRun>true</PublishReadyToRun>
+    <!-- .NET itself is already compiled. Compiling it again takes many minutes and gains nothing. -->
+    <PublishReadyToRunComposite>false</PublishReadyToRunComposite>
     <DebugType>none</DebugType>
   </PropertyGroup>
   <ItemGroup>
