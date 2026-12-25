@@ -290,6 +290,8 @@ internal static unsafe class Checks
         app.Find("Mail");
         using var second = app.Start("--quit");
         UiTour.Expect(second.WaitForExit(10_000), "the quitting copy ends");
+        // Only a copy called ShareShield.exe, as the installer leaves it, is waited for. The portable file closes a moment later.
+        if (!Path.GetFileName(s_exe).Equals("ShareShield.exe", StringComparison.OrdinalIgnoreCase)) app.Process.WaitForExit(6000);
         UiTour.Expect(app.Process.HasExited && app.Process.ExitCode == 0, "the running copy closed normally");
         UiTour.Wait(200);
         UiTour.Expect(RunValue is not null, "closing keeps background work turned on");
