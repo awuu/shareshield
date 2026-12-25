@@ -10,8 +10,6 @@
 
 **[Download for Windows](../../releases/latest)** (installer 51 MB, or portable 185 MB) · [How to use it](docs/guide.md)
 
-> The first release is being tested and is not out yet.
-
 ## The problem
 
 You share your screen, and a private message pops up in front of everyone. Sharing one window avoids that, but then you cannot switch between programs without stopping.
