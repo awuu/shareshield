@@ -22,7 +22,7 @@ public sealed record EngineStatus(
 public sealed unsafe class StageEngine : IDisposable
 {
     private const double CurtainMs = 280;
-    private const int MaxRecoveries = 5;
+    private const int MaxRecoveries = 5, MaxCaptureTroubles = 5, CaptureRetryMs = 100;
 
     private readonly Thread _thread;
     private readonly ConcurrentQueue<Action> _commands = new();
@@ -33,13 +33,14 @@ public sealed unsafe class StageEngine : IDisposable
     private readonly Dictionary<WindowKey, WindowCapture> _captures = [];
     private readonly HashSet<WindowKey> _failed = [];
     private readonly HashSet<WindowKey> _missingMenus = [];
+    private readonly Dictionary<WindowKey, (int Count, long Last)> _troubles = [];
 
     private volatile StageWindow _window = null!;
     private StageRenderer? _renderer;
     private StageLook _look = new(0xF4F9F9, 0xCB3F33, null);
     private EngineStatus _status = EngineStatus.Empty;
     private (int Width, int Height)? _previewSize;
-    private bool _stageOpen, _previewSent, _dirty = true, _quit;
+    private bool _stageOpen, _previewSent, _dirty = true, _quit, _breakCapture;
     private bool _animate = true;
     private float _closed;
     private float _closedFrom;
@@ -110,6 +111,7 @@ public sealed unsafe class StageEngine : IDisposable
     internal nint StageHandle => _window?.Handle ?? 0;
     internal double? TestIntervalMs { get; set; }
     internal void SimulateGraphicsLoss() => Post(() => RecoverGraphics());
+    internal void SimulateCaptureTrouble() => Post(() => _breakCapture = true);
 
     public void Dispose()
     {
@@ -228,13 +230,30 @@ public sealed unsafe class StageEngine : IDisposable
 
         bool changed = _dirty | IsCurtainMoving;
         _dirty = false;
-        foreach (var (key, capture) in _captures)
+        foreach (var (key, capture) in _captures.ToList())
         {
             var state = desktop.Windows.FirstOrDefault(w => w.Key == key);
-            bool updated = capture.Update();
+            bool updated;
+            try
+            {
+                if (_breakCapture) { _breakCapture = false; throw new System.Runtime.InteropServices.COMException("Test"); }
+                updated = capture.Update();
+            }
+            catch (Exception e) when (!renderer.IsLost)
+            {
+                // Trouble with one window must not cost the whole stage. The window is missing until its new capture works.
+                LastProblem = e;
+                _captures.Remove(key);
+                capture.Dispose();
+                ReportTrouble(key);
+                changed = true;
+                continue;
+            }
             if (state is null || !state.CanBeDrawn) capture.DropPicture();
             else changed |= updated;
         }
+
+        if (_model.IsCurtainDown != frame.IsCurtainDown) frame = _model.Compose(desktop);
 
         renderer.SetSize(frame.HomeMonitor.Width, frame.HomeMonitor.Height);
         changed |= SyncStageWindow(renderer, frame);
@@ -302,13 +321,14 @@ public sealed unsafe class StageEngine : IDisposable
                 if (!running.HasEnded) continue;
                 _captures.Remove(key);
                 running.Dispose();
-                if (DesktopReader.Exists(key)) ReportFailure(key);
+                ReportTrouble(key);
                 continue;
             }
 
             // A minimised window gives no picture. Its capture starts when it comes back.
             var state = desktop.Windows.FirstOrDefault(w => w.Key == key);
             if (state is null || !state.CanBeDrawn) continue;
+            if (_troubles.TryGetValue(key, out var trouble) && Environment.TickCount64 - trouble.Last < CaptureRetryMs) continue;
             try
             {
                 _captures[key] = new WindowCapture(key, renderer.Device, renderer.WinrtDevice);
@@ -316,9 +336,21 @@ public sealed unsafe class StageEngine : IDisposable
             catch (Exception e) when (!renderer.IsLost)
             {
                 LastProblem = e;
-                if (DesktopReader.Exists(key)) ReportFailure(key);
+                ReportTrouble(key);
             }
         }
+    }
+
+    /// <summary>Windows sometimes refuses a window for a moment, mostly while it opens or closes. Only repeated trouble counts.</summary>
+    private void ReportTrouble(WindowKey key)
+    {
+        long now = Environment.TickCount64;
+        foreach (var old in _troubles.Where(t => now - t.Value.Last > 2000).Select(t => t.Key).ToList()) _troubles.Remove(old);
+        int count = _troubles.GetValueOrDefault(key).Count + 1;
+        _troubles[key] = (count, now);
+        if (!DesktopReader.Exists(key) || (count < MaxCaptureTroubles && _model.Selected.Contains(key))) return;
+        _troubles.Remove(key);
+        ReportFailure(key);
     }
 
     private void ReportFailure(WindowKey key)

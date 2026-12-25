@@ -54,7 +54,13 @@ public sealed class WindowCapture : IDisposable
         _item.Closed += OnClosed;
         _poolSize = AtLeastOne(_item.Size);
         _pool = Direct3D11CaptureFramePool.CreateFreeThreaded(winrtDevice, DirectXPixelFormat.B8G8R8A8UIntNormalized, 2, _poolSize);
-        _session = _pool.CreateCaptureSession(_item);
+        try { _session = _pool.CreateCaptureSession(_item); }
+        catch
+        {
+            _item.Closed -= OnClosed;
+            _pool.Dispose();
+            throw;
+        }
         _session.IsCursorCaptureEnabled = false;
         if (CanHideBorder)
         {
@@ -62,7 +68,12 @@ public sealed class WindowCapture : IDisposable
             try { _session.IsBorderRequired = false; }
             catch (Exception e) when (e is UnauthorizedAccessException or COMException) { /* Windows keeps its border. */ }
         }
-        _session.StartCapture();
+        try { _session.StartCapture(); }
+        catch
+        {
+            Dispose();
+            throw;
+        }
     }
 
     public WindowKey Key { get; }
@@ -123,8 +134,12 @@ public sealed class WindowCapture : IDisposable
     public void Dispose()
     {
         _item.Closed -= OnClosed;
-        _session.Dispose();
-        _pool.Dispose();
+        try
+        {
+            _session.Dispose();
+            _pool.Dispose();
+        }
+        catch (COMException) { /* Windows has already ended this capture. */ }
         DropPicture();
     }
 
