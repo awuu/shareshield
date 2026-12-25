@@ -51,6 +51,9 @@ internal sealed partial class ExeHost : IStageHost
     public void MinimisePanel() => _work.Add(() => _app.Click("Minimise"));
     public void SwitchLayout(LayoutMode layout) { }
     public void LoseGraphics() { }
+    public bool CanLoseGraphics => false;
+    public bool CurtainIsToggle => true;
+    public string Describe() => $"program running: {!_app.Process.HasExited}, stage window: {StageHandle}";
 
     public void Dispose()
     {

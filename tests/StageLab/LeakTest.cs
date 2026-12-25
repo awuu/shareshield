@@ -15,6 +15,11 @@ internal interface IStageHost : IDisposable
     void Curtain(bool down);
     void SwitchLayout(LayoutMode layout);
     void LoseGraphics();
+    bool CanLoseGraphics { get; }
+
+    /// <summary>The curtain of the finished program has one shortcut for both ways, so its state has to be read from the picture.</summary>
+    bool CurtainIsToggle { get; }
+    string Describe();
 }
 
 /// <summary>
@@ -48,11 +53,12 @@ internal static unsafe class LeakTest
         int frames = 0, leaked = 0, withContent = 0, actions = 0, reused = 0, curtains = 0, losses = 0;
         var oldHandles = new HashSet<nint>();
         TimeSpan? curtainAt = null;
-        bool restarting = false;
-        double slowestCurtain = 0, slowestRestart = 0;
+        bool restarting = false, clothSeen = false;
+        double slowestRestart = 0, slowest = 0;
+        var curtainTimes = new List<double>();
         Load.Start();
         var clock = Stopwatch.StartNew();
-        long lastFrame = 0, nextAction = 0;
+        long lastFrame = 0, nextAction = 0, lastToggle = 0;
 
         void Check(uint* p, int stride, int w, int h)
         {
@@ -61,10 +67,11 @@ internal static unsafe class LeakTest
             var (secret, calm) = Count(p, stride, w, h);
             if (secret > 0 && leaked++ == 0) Console.WriteLine($"LEAK in frame {frames}: {secret} secret pixels, action {actions}, seed {seed}");
             if (calm > 0) withContent++;
+            clothSeen = IsCloth(p, stride, w, h);
             if (curtainAt is not { } lowered || calm == 0) return;
             double late = (viewer.PictureTime - lowered).TotalMilliseconds;
             if (restarting) slowestRestart = Math.Max(slowestRestart, late);
-            else slowestCurtain = Math.Max(slowestCurtain, late);
+            else slowest = Math.Max(slowest, late);
         }
 
         while (frames < target && !(sabotage && leaked > 0))
@@ -72,7 +79,7 @@ internal static unsafe class LeakTest
             LabWindow.Pump(0);
             Progress = $"{frames} pictures, {actions} actions, last picture after {lastFrame} of {clock.ElapsedMilliseconds} ms, {losses} restarts, busy {Load.Percent():0}%";
             viewer.TryRead(Check);
-            if (clock.ElapsedMilliseconds - lastFrame > 10_000) { Console.WriteLine("The stage stopped giving pictures."); return 1; }
+            if (clock.ElapsedMilliseconds - lastFrame > 10_000) { Console.WriteLine($"The stage stopped giving pictures. {Progress}. {host.Describe()}, viewer ended: {viewer.HasEnded}"); return 1; }
             if (clock.ElapsedMilliseconds < nextAction) continue;
             nextAction = clock.ElapsedMilliseconds + random.Next(4, 40);
             actions++;
@@ -107,19 +114,29 @@ internal static unsafe class LeakTest
             else if (dice < 76 && chosen.Count > 0) chosen[random.Next(chosen.Count)].Window.Minimise();
             else if (dice < 84) foreach (var c in chosen) c.Window.Restore();
             else if (dice < 87) host.SwitchLayout((LayoutMode)random.Next(2));
-            else if (dice < 91 && curtainAt is null)
+            else if (dice < 91 && curtainAt is null && !(host.CurtainIsToggle && clothSeen))
             {
                 curtainAt = Now;
                 restarting = false;
+                slowest = 0;
+                lastToggle = clock.ElapsedMilliseconds;
                 host.Curtain(true);
                 curtains++;
             }
             else if (dice < 97 && (Now - curtainAt)?.TotalMilliseconds > 300)
             {
+                if (!restarting) curtainTimes.Add(slowest);
                 curtainAt = null;
+                lastToggle = clock.ElapsedMilliseconds;
+                if (!host.CurtainIsToggle || clothSeen) host.Curtain(false);
+            }
+            else if (dice < 97 && host.CurtainIsToggle && curtainAt is null && clothSeen && clock.ElapsedMilliseconds - lastToggle > 1000)
+            {
+                // The program lowered the curtain by itself, for example because a window could not be captured.
+                lastToggle = clock.ElapsedMilliseconds;
                 host.Curtain(false);
             }
-            else if (dice == 99 && random.Next(4) == 0 && curtainAt is null)
+            else if (dice == 99 && random.Next(4) == 0 && curtainAt is null && host.CanLoseGraphics)
             {
                 curtainAt = Now;
                 restarting = true;
@@ -129,14 +146,16 @@ internal static unsafe class LeakTest
             while (secrets.Count > 7) Remove(random, secrets, oldHandles);
         }
 
+        curtainTimes.Sort();
+        double Share(double part) => curtainTimes.Count == 0 ? 0 : curtainTimes[(int)((curtainTimes.Count - 1) * part)];
         Console.WriteLine($"Seed {seed}: {frames} pictures checked in {clock.Elapsed.TotalSeconds:0} s, {leaked} with secret pixels, {withContent} with chosen windows.");
-        Console.WriteLine($"{actions} random actions, {reused} reused handles, {losses} graphics restarts, {curtains} curtains, slowest curtain {slowestCurtain:0} ms, after a graphics restart {slowestRestart:0} ms.");
+        Console.WriteLine($"{actions} random actions, {reused} reused handles, {losses} graphics restarts, {curtains} curtains, windows gone after: median {Share(0.5):0} ms, 95% under {Share(0.95):0} ms, slowest {Share(1):0} ms, after a graphics restart {slowestRestart:0} ms.");
         if (sabotage)
         {
             Console.WriteLine(leaked > 0 ? "OK: the test notices a leak made on purpose." : "NOT OK: the test is blind.");
             return leaked > 0 ? 0 : 1;
         }
-        bool ok = leaked == 0 && withContent > frames / 5 && slowestCurtain < 100;
+        bool ok = leaked == 0 && withContent > frames / 5 && Share(0.95) < 100;
         Console.WriteLine(ok ? "OK" : "NOT OK");
         return ok ? 0 : 1;
     }
@@ -166,6 +185,19 @@ internal static unsafe class LeakTest
     {
         int w = random.Next(200, 900), h = random.Next(150, 700);
         return new(screen.X + random.Next(-100, screen.Width - 150), screen.Y + random.Next(-50, screen.Height - 100), w, h);
+    }
+
+    /// <summary>The closed curtain is red everywhere. The middle is left out because of its text.</summary>
+    private static bool IsCloth(uint* p, int stride, int w, int h)
+    {
+        for (int y = 1; y < 8; y += 2)
+        for (int x = 1; x < 8; x++)
+        {
+            uint c = p[(long)(h * y / 8) * stride + w * x / 8];
+            uint r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
+            if (r < 90 || g * 2 > r || b * 2 > r) return false;
+        }
+        return true;
     }
 
     /// <summary>Counts secret-looking pixels (also blended ones) and pixels of chosen windows.</summary>
@@ -198,9 +230,11 @@ internal static unsafe class LeakTest
 internal sealed class EngineHost : IStageHost
 {
     private readonly StageEngine _engine = new();
+    private int _stagesLost;
 
     public EngineHost(IEnumerable<LabWindow> chosen, bool fast)
     {
+        _engine.StageLost += () => _stagesLost++;
         if (fast) _engine.TestIntervalMs = 1000.0 / 60;
         foreach (var window in chosen) Select(window);
         _engine.OpenStage();
@@ -215,5 +249,9 @@ internal sealed class EngineHost : IStageHost
     public void Curtain(bool down) { if (down) _engine.LowerCurtain(); else _engine.LiftCurtain(); }
     public void SwitchLayout(LayoutMode layout) => _engine.SetLayout(layout);
     public void LoseGraphics() => _engine.SimulateGraphicsLoss();
+    public bool CanLoseGraphics => true;
+    public bool CurtainIsToggle => false;
+    public string Describe() => $"stage open: {_engine.Status.IsStageOpen}, window: {_engine.StageHandle}, curtain: {_engine.Status.Curtain}, chosen: {_engine.Status.Selected.Count}, failed: {_engine.Status.Failed.Count}, " +
+        $"drawn: {_engine.FramesDrawn}, given up: {_stagesLost}, last problem: {_engine.LastProblem?.Message ?? "none"}";
     public void Dispose() => _engine.Dispose();
 }

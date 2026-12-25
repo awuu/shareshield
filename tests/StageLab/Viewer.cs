@@ -28,6 +28,9 @@ internal sealed unsafe class Viewer : IDisposable
     /// <summary>When the last picture was composed.</summary>
     public TimeSpan PictureTime => _capture.PictureTime;
 
+    /// <summary>The watched window is gone.</summary>
+    public bool HasEnded => _capture.HasEnded;
+
     public delegate void PixelReader(uint* pixels, int stride, int width, int height);
 
     /// <summary>Hands the newest picture to <paramref name="read"/>. Returns false when nothing new arrived.</summary>
