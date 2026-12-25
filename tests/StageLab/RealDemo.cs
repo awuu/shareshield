@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Media.Imaging;
 using ShareShield.Core;
 
@@ -20,6 +21,12 @@ internal static unsafe partial class RealDemo
         string folder = Directory.CreateDirectory(o.Get("out", "real")).FullName;
 
         nint sheet = Wait("soffice.bin", "Quarterly plan"), page = Wait("msedge", "Lake District"), note = Wait("notepad", "Private");
+        TurnOffDoNotDisturb();
+        foreach (var p in Process.GetProcesses())
+            if (p.MainWindowHandle is var other and not 0 && other != sheet && other != page && other != note) ShowWindow(other, Minimised);
+        // The console of GitHub's agent belongs to a hidden host process.
+        foreach (string console in new[] { "ConsoleWindowClass", "CASCADIA_HOSTING_WINDOW_CLASS" })
+            for (nint h = 0; (h = FindWindowEx(0, h, console, null)) != 0;) ShowWindow(h, Minimised);
         Place(sheet, 24, 20, 800, 480);
         Place(page, 540, 170, 716, 480);
         Place(note, 330, 110, 430, 300);
@@ -114,6 +121,31 @@ internal static unsafe partial class RealDemo
         throw new TimeoutException($"No window '{title}' of {process}. There is: {string.Join(" | ", there)}");
     }
 
+    /// <summary>A fresh Windows Server keeps notifications quiet. The switch is in the notification centre.</summary>
+    private static void TurnOffDoNotDisturb()
+    {
+        Input.Press(Input.Win, (byte)'N');
+        Thread.Sleep(2500);
+        try
+        {
+            var name = new PropertyCondition(AutomationElement.NameProperty, "Do not disturb", PropertyConditionFlags.IgnoreCase);
+            bool found = false;
+            foreach (AutomationElement top in AutomationElement.RootElement.FindAll(TreeScope.Children, System.Windows.Automation.Condition.TrueCondition))
+            {
+                if (top.FindFirst(TreeScope.Descendants, name) is not { } button || !button.TryGetCurrentPattern(TogglePattern.Pattern, out var pattern)) continue;
+                var toggle = (TogglePattern)pattern;
+                Console.WriteLine("Do not disturb: " + toggle.Current.ToggleState);
+                if (toggle.Current.ToggleState == ToggleState.On) toggle.Toggle();
+                found = true;
+                break;
+            }
+            if (!found) Console.WriteLine("Do not disturb: no switch found");
+        }
+        catch (Exception e) when (e is ElementNotAvailableException or InvalidOperationException) { Console.WriteLine("Do not disturb: " + e.Message); }
+        Input.Press(Input.Escape);
+        Thread.Sleep(800);
+    }
+
     private const int Minimised = 6, Restored = 9, WithoutFocus = 4;
 
     private static void Place(nint hwnd, int x, int y, int width, int height)
@@ -172,6 +204,7 @@ internal static unsafe partial class RealDemo
     }
 
     [LibraryImport("user32")] private static partial int ShowWindow(nint hwnd, int command);
+    [LibraryImport("user32", EntryPoint = "FindWindowExW", StringMarshalling = StringMarshalling.Utf16)] private static partial nint FindWindowEx(nint parent, nint after, string cls, string? title);
     [LibraryImport("user32")] private static partial int SetForegroundWindow(nint hwnd);
     [LibraryImport("user32")] private static partial int SetWindowPos(nint hwnd, nint after, int x, int y, int width, int height, uint flags);
     [LibraryImport("user32")] private static partial int GetSystemMetrics(int index);

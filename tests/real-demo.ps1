@@ -21,6 +21,7 @@ $version = ((Get-Item $office).VersionInfo.ProductVersion -split '\.')[0..1] -jo
 <oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 <item oor:path="/org.openoffice.Office.Common/Misc"><prop oor:name="ShowTipOfTheDay" oor:op="fuse"><value>false</value></prop></item>
 <item oor:path="/org.openoffice.Office.Common/Misc"><prop oor:name="FirstRun" oor:op="fuse"><value>false</value></prop></item>
+<item oor:path="/org.openoffice.Office.Linguistic/SpellChecking"><prop oor:name="IsSpellAuto" oor:op="fuse"><value>false</value></prop></item>
 <item oor:path="/org.openoffice.Setup/Product"><prop oor:name="WhatsNew" oor:op="fuse"><value>false</value></prop></item>
 <item oor:path="/org.openoffice.Setup/Product"><prop oor:name="ooSetupLastVersion" oor:op="fuse"><value>$version</value></prop></item>
 <item oor:path="/org.openoffice.Setup/Product"><prop oor:name="LastTimeGetInvolvedShown" oor:op="fuse"><value>$now</value></prop></item>
@@ -32,11 +33,20 @@ Start-Process $office $profileArg, '--headless', '--convert-to', 'xlsx', '--outd
 Start-Process $office $profileArg, '--norestore', '--nologo', "`"$work\Quarterly plan.xlsx`""
 
 # The browser with an empty profile. Donation banners would cover the page.
+Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`r`n127.0.0.1 meta.wikimedia.org"
 New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Force | Out-Null
 Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' HideFirstRunExperience 1
 Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' HubsSidebarEnabled 0
-Start-Process "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" "--user-data-dir=`"$work\edge`"", '--no-first-run', '--no-default-browser-check', '--lang=en-US',
-    '--disable-features=Translate', '"--host-resolver-rules=MAP meta.wikimedia.org 127.0.0.1"', 'https://en.wikipedia.org/wiki/Lake_District'
+# Wikipedia sometimes turns GitHub's computers away for a moment.
+foreach ($try in 1..6) {
+    Start-Process "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" "--user-data-dir=`"$work\edge$try`"", '--no-first-run', '--no-default-browser-check', '--lang=en-US',
+        '--disable-features=Translate', '--force-device-scale-factor=0.75', 'https://en.wikipedia.org/wiki/Lake_District'
+    Start-Sleep 12
+    if (Get-Process msedge | Where-Object MainWindowTitle -like 'Lake District*') { break }
+    "Try ${try}: the page did not open."
+    Get-Process msedge | Stop-Process -Force
+    Start-Sleep 15
+}
 
 Copy-Item "$PSScriptRoot\real-demo\Private notes.txt" $work
 Start-Process notepad "`"$work\Private notes.txt`""
