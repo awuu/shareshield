@@ -15,6 +15,7 @@ internal interface IStageHost : IDisposable
     void Curtain(bool down);
     void SwitchLayout(LayoutMode layout);
     void LoseGraphics();
+    void BreakCapture();
     bool CanLoseGraphics { get; }
 
     /// <summary>The curtain of the finished program has one shortcut for both ways, so its state has to be read from the picture.</summary>
@@ -50,7 +51,7 @@ internal static unsafe class LeakTest
         if (sabotage) host.Select(secrets[0]);
         using var viewer = new Viewer(host.StageHandle);
 
-        int frames = 0, leaked = 0, withContent = 0, actions = 0, reused = 0, curtains = 0, losses = 0;
+        int frames = 0, leaked = 0, withContent = 0, actions = 0, reused = 0, curtains = 0, losses = 0, broken = 0;
         var oldHandles = new HashSet<nint>();
         TimeSpan? curtainAt = null;
         bool restarting = false, clothSeen = false;
@@ -143,13 +144,18 @@ internal static unsafe class LeakTest
                 host.LoseGraphics();
                 losses++;
             }
+            else if (dice == 98 && random.Next(2) == 0)
+            {
+                host.BreakCapture();
+                broken++;
+            }
             while (secrets.Count > 7) Remove(random, secrets, oldHandles);
         }
 
         curtainTimes.Sort();
         double Share(double part) => curtainTimes.Count == 0 ? 0 : curtainTimes[(int)((curtainTimes.Count - 1) * part)];
         Console.WriteLine($"Seed {seed}: {frames} pictures checked in {clock.Elapsed.TotalSeconds:0} s, {leaked} with secret pixels, {withContent} with chosen windows.");
-        Console.WriteLine($"{actions} random actions, {reused} reused handles, {losses} graphics restarts, {curtains} curtains, windows gone after: median {Share(0.5):0} ms, 95% under {Share(0.95):0} ms, slowest {Share(1):0} ms, after a graphics restart {slowestRestart:0} ms.");
+        Console.WriteLine($"{actions} random actions, {reused} reused handles, {losses} graphics restarts, {broken} broken captures, {curtains} curtains, windows gone after: median {Share(0.5):0} ms, 95% under {Share(0.95):0} ms, slowest {Share(1):0} ms, after a graphics restart {slowestRestart:0} ms.");
         if (sabotage)
         {
             Console.WriteLine(leaked > 0 ? "OK: the test notices a leak made on purpose." : "NOT OK: the test is blind.");
@@ -249,9 +255,10 @@ internal sealed class EngineHost : IStageHost
     public void Curtain(bool down) { if (down) _engine.LowerCurtain(); else _engine.LiftCurtain(); }
     public void SwitchLayout(LayoutMode layout) => _engine.SetLayout(layout);
     public void LoseGraphics() => _engine.SimulateGraphicsLoss();
+    public void BreakCapture() => _engine.SimulateCaptureTrouble();
     public bool CanLoseGraphics => true;
     public bool CurtainIsToggle => false;
     public string Describe() => $"stage open: {_engine.Status.IsStageOpen}, window: {_engine.StageHandle}, curtain: {_engine.Status.Curtain}, chosen: {_engine.Status.Selected.Count}, failed: {_engine.Status.Failed.Count}, " +
-        $"drawn: {_engine.FramesDrawn}, given up: {_stagesLost}, last problem: {_engine.LastProblem?.Message ?? "none"}";
+        $"drawn: {_engine.FramesDrawn}, given up: {_stagesLost}, last problem: {_engine.LastProblem?.ToString() ?? "none"}";
     public void Dispose() => _engine.Dispose();
 }
