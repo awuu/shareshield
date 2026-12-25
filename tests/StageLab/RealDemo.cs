@@ -20,7 +20,7 @@ internal static unsafe partial class RealDemo
         string exe = o.Get("exe", ""), locales = o.Get("locales", "src/ShareShield.App/Locales");
         string folder = Directory.CreateDirectory(o.Get("out", "real")).FullName;
 
-        nint sheet = Wait("soffice.bin", "Quarterly plan"), page = Wait("msedge", "Lake District"), note = Wait("notepad", "Private");
+        nint sheet = Wait("soffice.bin", "Quarterly plan"), page = Wait("msedge", o.Get("page", "Lake District")), note = Wait("notepad", "Private");
         TurnOffDoNotDisturb();
         foreach (var p in Process.GetProcesses())
             if (p.MainWindowHandle is var other and not 0 && other != sheet && other != page && other != note) ShowWindow(other, Hidden);

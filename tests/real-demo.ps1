@@ -37,16 +37,25 @@ Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`r`n127.0.0.1 meta.wik
 New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Force | Out-Null
 Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' HideFirstRunExperience 1
 Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' HubsSidebarEnabled 0
-# Wikipedia sometimes turns GitHub's computers away for a moment.
-foreach ($try in 1..6) {
-    Start-Process "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" "--user-data-dir=`"$work\edge$try`"", '--no-first-run', '--no-default-browser-check', '--lang=en-US',
-        '--disable-features=Translate', '--force-device-scale-factor=0.75', 'https://en.wikipedia.org/wiki/Lake_District'
-    Start-Sleep 12
-    if (Get-Process msedge | Where-Object MainWindowTitle -like 'Lake District*') { break }
-    "Try ${try}: the page did not open."
-    Get-Process msedge | Stop-Process -Force
-    Start-Sleep 15
+# Some sites turn GitHub's computers away, so there is more than one page to try.
+$pages = [ordered]@{
+    'Lake District' = 'https://en.wikipedia.org/wiki/Lake_District'
+    'Yosemite' = 'https://www.nps.gov/yose/index.htm'
+    'OpenStreetMap' = 'https://www.openstreetmap.org/#map=11/54.4500/-3.0500'
 }
+$page = $null
+foreach ($try in 0..5) {
+    $title = @($pages.Keys)[$try % 3]
+    Start-Process "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" "--user-data-dir=`"$work\edge$try`"", '--no-first-run', '--no-default-browser-check', '--lang=en-US',
+        '--disable-features=Translate', '--force-device-scale-factor=0.75', $pages[$title]
+    Start-Sleep 12
+    $open = (Get-Process msedge | Where-Object MainWindowTitle).MainWindowTitle
+    if ("$open" -like "*$title*") { $page = $title; break }
+    "$title did not open: $open"
+    Get-Process msedge | Stop-Process -Force
+    Start-Sleep 3
+}
+if (-not $page) { throw 'No page opened.' }
 
 Copy-Item "$PSScriptRoot\real-demo\Private notes.txt" $work
 Start-Process notepad "`"$work\Private notes.txt`""
@@ -65,5 +74,5 @@ Stop-Process -Name explorer -Force
 Start-Sleep 6
 if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer; Start-Sleep 6 }
 
-$p = Start-Process $lab 'real', '--exe', (Resolve-Path $Exe).Path, '--out', $out, '--limit', 240 -NoNewWindow -Wait -PassThru
+$p = Start-Process $lab 'real', '--exe', (Resolve-Path $Exe).Path, '--out', $out, '--page', "`"$page`"", '--limit', 300 -NoNewWindow -Wait -PassThru
 exit $p.ExitCode
