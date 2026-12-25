@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>StageLab viewer</title>
+<body style="margin:0;background:#222;color:#eee;font:14px sans-serif">
+<video id="v" muted playsinline style="width:100%"></video>
+<script>
+const BITS = 20, CELL = 16;
+const result = { frames: 0, stamps: 0, ages: [], secret: 0, scans: 0, width: 0, height: 0, error: null };
+async function start(stageX, stageY, screenW) {
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, displaySurface: 'window' }, audio: false });
+    const v = document.getElementById('v');
+    v.srcObject = stream;
+    await v.play();
+    // Only the small clock strip is read for every frame, so the test does not slow the video down.
+    const strip = document.createElement('canvas'), g = strip.getContext('2d', { willReadFrequently: true });
+    strip.width = BITS * CELL; strip.height = CELL;
+    const whole = document.createElement('canvas'), all = whole.getContext('2d', { willReadFrequently: true });
+    let last = -1;
+    const step = () => {
+      const w = v.videoWidth, h = v.videoHeight, k = w / screenW;
+      g.drawImage(v, stageX * k, stageY * k, strip.width * k, CELL * k, 0, 0, strip.width, CELL);
+      const now = Date.now(), row = g.getImageData(0, CELL / 2, strip.width, 1).data;
+      let stamp = 0;
+      for (let i = 0; i < BITS; i++) if (row[(i * CELL + CELL / 2) * 4] > 127) stamp += 1 << i;
+      result.frames++; result.width = w; result.height = h;
+      if (stamp !== last) { result.stamps++; result.ages.push((now - stamp) & ((1 << BITS) - 1)); last = stamp; }
+      if (result.frames % 60 === 0) {
+        whole.width = w >> 1; whole.height = h >> 1;
+        all.drawImage(v, 0, 0, whole.width, whole.height);
+        const d = all.getImageData(0, 0, whole.width, whole.height).data;
+        for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] < 70 && d[i + 2] > 200) result.secret++;
+        result.scans++;
+      }
+      v.requestVideoFrameCallback(step);
+    };
+    v.requestVideoFrameCallback(step);
+  } catch (e) { result.error = String(e); }
+}
+</script>
