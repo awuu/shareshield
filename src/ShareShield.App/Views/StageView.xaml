@@ -1,0 +1,117 @@
+<UserControl x:Class="ShareShield.App.Views.StageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:ShareShield.App.Services"
+             xmlns:c="clr-namespace:ShareShield.App.Controls">
+    <UserControl.Resources>
+        <DataTemplate x:Key="WindowRowTemplate">
+            <Grid x:Name="Row">
+                <Grid.RenderTransform><TranslateTransform /></Grid.RenderTransform>
+                <Rectangle Style="{StaticResource Hairline}" Margin="92,0,0,0" VerticalAlignment="Top" Visibility="{Binding LineVisibility}" />
+                <CheckBox Style="{StaticResource SwitchRow}" MinHeight="60" IsChecked="{Binding IsOnStage, Mode=OneWay}" Checked="OnToggle" Unchecked="OnToggle"
+                          c:Look.Corners="{Binding Corners}" AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Note}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="64" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                        <Border Background="{DynamicResource Quiet}" Height="40" CornerRadius="3">
+                            <Grid>
+                                <Image Source="{Binding Icon}" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality" />
+                                <c:WindowThumbnail Source="{Binding ThumbnailSource}" Margin="1" Opacity="{Binding Dim}" />
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="Name" Style="{StaticResource RowName}" Text="{Binding Title}" />
+                            <DockPanel Margin="0,2,0,0">
+                                <Image Source="{Binding Icon}" Width="14" Height="14" Margin="0,0,6,0" RenderOptions.BitmapScalingMode="HighQuality" Visibility="{Binding IconVisibility}" />
+                                <TextBlock Style="{StaticResource Note}" LineHeight="17" Text="{Binding Note}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Grid>
+                </CheckBox>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsOnStage}" Value="False">
+                    <Setter TargetName="Name" Property="Foreground" Value="{DynamicResource InkSoft}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <!-- Title -->
+        <Grid DockPanel.Dock="Top" Height="58" Margin="24,0,12,0">
+            <TextBlock Style="{StaticResource Title}" Text="{s:T panel.title}" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button x:Name="SettingsButton" Style="{StaticResource IconButton}" AutomationProperties.Name="{s:T panel.settings}" ToolTip="{s:T panel.settings}">
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconSettings}" />
+                </Button>
+                <Button x:Name="MinimiseButton" Style="{StaticResource IconButton}" AutomationProperties.Name="{s:T panel.minimise}" ToolTip="{s:T panel.minimise}">
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconMinimise}" />
+                </Button>
+                <Button x:Name="CloseButton" Style="{StaticResource IconButton}" AutomationProperties.Name="{s:T panel.close}" ToolTip="{s:T panel.close}">
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconClose}" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Main actions -->
+        <Border DockPanel.Dock="Bottom" Padding="24,12,24,16" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="10" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                <Button x:Name="CurtainButton" Style="{StaticResource QuietButton}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconCurtain}" Margin="0,0,8,0" />
+                        <TextBlock x:Name="CurtainLabel" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="StageButton" Grid.Column="2" Style="{StaticResource PrimaryButton}" />
+            </Grid>
+        </Border>
+
+        <!-- Preview -->
+        <StackPanel DockPanel.Dock="Top" Margin="24,2,24,0">
+            <Border x:Name="Preview" Height="221" CornerRadius="12" BorderThickness="1" BorderBrush="{DynamicResource Edge}" AutomationProperties.Name="{s:T panel.preview}" />
+            <Grid Margin="4,10,4,0">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="StatusDot" Width="8" Height="8" Margin="0,1,8,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="StatusText" Style="{StaticResource Note}" AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
+                <TextBlock x:Name="CountText" Style="{StaticResource Note}" HorizontalAlignment="Right" />
+            </Grid>
+        </StackPanel>
+
+        <!-- Windows -->
+        <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,6,0,0" Padding="0">
+            <StackPanel Margin="24,0,14,20">
+                <Border x:Name="Notice" Style="{StaticResource Group}" Margin="0,8,0,0" Padding="14,11,8,12" Visibility="Collapsed">
+                    <DockPanel>
+                        <Button x:Name="NoticeClose" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="28" Height="28" VerticalAlignment="Top" Margin="6,-4,0,0"
+                                AutomationProperties.Name="{s:T guide.hide}" ToolTip="{s:T guide.hide}">
+                            <Path Style="{StaticResource Icon}" Data="{StaticResource IconClose}" />
+                        </Button>
+                        <Path x:Name="NoticeIcon" Style="{StaticResource Icon}" VerticalAlignment="Top" Margin="0,0,12,0" />
+                        <StackPanel>
+                            <TextBlock x:Name="NoticeTitle" Style="{StaticResource RowName}" TextWrapping="Wrap" TextTrimming="None" AutomationProperties.LiveSetting="Assertive" />
+                            <TextBlock x:Name="NoticeText" Style="{StaticResource Note}" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <TextBlock Style="{StaticResource GroupName}" Margin="4,14,4,8" Text="{s:T panel.onStage}" />
+                <Border Style="{StaticResource Group}">
+                    <Grid>
+                        <TextBlock x:Name="EmptyStage" Style="{StaticResource Note}" Margin="16,18" Text="{s:T panel.emptyStage}" />
+                        <ItemsControl x:Name="OnStage" ItemTemplate="{StaticResource WindowRowTemplate}" Focusable="False" />
+                    </Grid>
+                </Border>
+
+                <TextBlock Style="{StaticResource GroupName}" Text="{s:T panel.offStage}" />
+                <Border Style="{StaticResource Group}">
+                    <Grid>
+                        <TextBlock x:Name="EmptyList" Style="{StaticResource Note}" Margin="16,18" Text="{s:T panel.noWindows}" />
+                        <ItemsControl x:Name="OffStage" ItemTemplate="{StaticResource WindowRowTemplate}" Focusable="False" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

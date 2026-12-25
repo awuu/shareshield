@@ -9,13 +9,13 @@ public class RuleTests
 
     private static WindowKey Key(int handle, uint pid = 10, long start = 100) => new(handle, pid, start);
 
-    private static WindowState Window(int handle, uint pid = 10, PixelRect? bounds = null) =>
+    private static DesktopWindow Window(int handle, uint pid = 10, PixelRect? bounds = null) =>
         new(Key(handle, pid), bounds ?? new PixelRect(100, 100, 800, 600)) { ThreadId = pid + 1000 };
 
-    private static WindowState Menu(int handle, int owner, uint pid = 10) =>
+    private static DesktopWindow Menu(int handle, int owner, uint pid = 10) =>
         Window(handle, pid, new PixelRect(150, 150, 200, 300)) with { Owner = owner, HasPopupStyle = true, ClassName = PopupRules.MenuClass };
 
-    private static DesktopSnapshot Desktop(nint foreground, params WindowState[] topToBottom) => new(topToBottom, foreground, [Monitor]);
+    private static DesktopSnapshot Desktop(nint foreground, params DesktopWindow[] topToBottom) => new(topToBottom, foreground, [Monitor]);
 
     private static StageModel ModelWith(params int[] handles)
     {
@@ -60,7 +60,7 @@ public class RuleTests
         Assert.Equal([1], Drawn(ModelWith(1).Compose(Desktop(1, Menu(5, 0), Window(1)))));
     }
 
-    public static TheoryData<string, WindowState> DoubtfulPopups() => new()
+    public static TheoryData<string, DesktopWindow> DoubtfulPopups() => new()
     {
         { "menu of another window", Menu(5, 2) },
         { "other process", Menu(5, 1, pid: 11) },
@@ -75,7 +75,7 @@ public class RuleTests
     };
 
     [Theory, MemberData(nameof(DoubtfulPopups))]
-    public void Doubtful_popup_stays_off(string why, WindowState popup)
+    public void Doubtful_popup_stays_off(string why, DesktopWindow popup)
     {
         var frame = ModelWith(1).Compose(Desktop(1, popup, Window(1)));
         Assert.True(Drawn(frame).SequenceEqual(new nint[] { 1 }), why);

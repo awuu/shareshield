@@ -111,7 +111,7 @@ public sealed class StageModel
             if (key.Handle == desktop.Foreground && Find(desktop, key) is not null) _lastActive = key;
     }
 
-    private PixelRect CanvasFor(List<WindowState> drawable, IReadOnlyList<PixelRect> monitors)
+    private PixelRect CanvasFor(List<DesktopWindow> drawable, IReadOnlyList<PixelRect> monitors)
     {
         PixelRect canvas = default;
         if (Layout == LayoutMode.ActiveOnly && drawable.Count == 1)
@@ -133,7 +133,7 @@ public sealed class StageModel
     private static PixelRect HomeMonitor(PixelRect canvas, IReadOnlyList<PixelRect> monitors) =>
         monitors.Count == 0 ? canvas : monitors.MaxBy(m => m.Intersect(canvas).Area);
 
-    private static WindowState? Find(DesktopSnapshot desktop, WindowKey key)
+    private static DesktopWindow? Find(DesktopSnapshot desktop, WindowKey key)
     {
         foreach (var window in desktop.Windows)
             if (window.Key == key) return window;

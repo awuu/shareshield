@@ -11,6 +11,8 @@ try
         "browser" => await BrowserTest.Run(options),
         "leak" => LeakTest.Run(options),
         "shot" => Shot(options),
+        "icon" => IconMaker.Run(options),
+        "tour" => UiTour.Run(options),
         _ => Help(),
     };
 }

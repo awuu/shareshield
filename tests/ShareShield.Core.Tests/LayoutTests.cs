@@ -6,9 +6,9 @@ public class LayoutTests
 {
     private static readonly PixelRect Left = new(0, 0, 1920, 1080), Right = new(1920, 0, 2560, 1440);
 
-    private static WindowState Window(int handle, PixelRect bounds) => new(new WindowKey(handle, 10, 100), bounds) { ThreadId = 1 };
+    private static DesktopWindow Window(int handle, PixelRect bounds) => new(new WindowKey(handle, 10, 100), bounds) { ThreadId = 1 };
 
-    private static StageModel Model(LayoutMode layout, params WindowState[] windows)
+    private static StageModel Model(LayoutMode layout, params DesktopWindow[] windows)
     {
         var model = new StageModel { Layout = layout };
         foreach (var w in windows) model.Select(w.Key);

@@ -1,0 +1,96 @@
+<UserControl x:Class="ShareShield.App.Views.WelcomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:ShareShield.App.Services">
+    <UserControl.Resources>
+        <Style x:Key="AnswerButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+            <Setter Property="Height" Value="Auto" />
+            <Setter Property="Padding" Value="20,18" />
+            <Setter Property="Background" Value="{DynamicResource Surface}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Accent}" /></Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Button x:Name="CloseButton" Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,12,0" Panel.ZIndex="1"
+                AutomationProperties.Name="{s:T panel.close}" ToolTip="{s:T panel.close}">
+            <Path Style="{StaticResource Icon}" Data="{StaticResource IconClose}" />
+        </Button>
+
+        <!-- 1. Language -->
+        <DockPanel x:Name="LanguageStep" Margin="28,60,28,28">
+            <Button x:Name="LanguageNext" DockPanel.Dock="Bottom" Style="{StaticResource PrimaryButton}" Content="{s:T welcome.continue}" />
+            <StackPanel>
+                <Image Source="/Assets/Logo.png" Width="56" Height="56" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality" />
+                <TextBlock Style="{StaticResource Title}" Text="{s:T welcome.language}" Margin="0,22,0,22" />
+                <ListBox x:Name="Languages" Style="{StaticResource ChoiceRows}" DisplayMemberPath="NativeName" AutomationProperties.Name="{s:T welcome.language}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- 2. Background work. Both answers look the same on purpose. -->
+        <StackPanel x:Name="BackgroundStep" Margin="28,60,28,28" Visibility="Collapsed">
+            <TextBlock Style="{StaticResource Title}" Text="{s:T welcome.background}" />
+            <TextBlock Style="{StaticResource Note}" FontSize="15" LineHeight="21" Text="{s:T welcome.background.text}" Margin="0,10,0,26" />
+            <Button x:Name="YesButton" Style="{StaticResource AnswerButton}" AutomationProperties.Name="{s:T welcome.background.yes}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource RowName}" Text="{s:T welcome.background.yes}" />
+                    <TextBlock x:Name="YesText" Style="{StaticResource Note}" Margin="0,5,0,0" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="NoButton" Style="{StaticResource AnswerButton}" Margin="0,12,0,0" AutomationProperties.Name="{s:T welcome.background.no}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource RowName}" Text="{s:T welcome.background.no}" />
+                    <TextBlock Style="{StaticResource Note}" Margin="0,5,0,0" Text="{s:T welcome.background.no.text}" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+
+        <!-- 3. The idea in one picture -->
+        <DockPanel x:Name="IdeaStep" Margin="28,60,28,28" Visibility="Collapsed">
+            <Button x:Name="StartButton" DockPanel.Dock="Bottom" Style="{StaticResource PrimaryButton}" Content="{s:T welcome.start}" />
+            <StackPanel>
+                <TextBlock Style="{StaticResource Title}" Text="{s:T welcome.idea}" />
+                <TextBlock Style="{StaticResource Note}" FontSize="15" LineHeight="21" Text="{s:T welcome.idea.text}" Margin="0,10,0,0" />
+                <Grid Margin="0,56,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="36" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                    <!-- The desktop: everything, dimmed around the chosen window. -->
+                    <StackPanel>
+                        <Border CornerRadius="10" Background="{DynamicResource Quiet}" Height="122">
+                            <Canvas Width="174" Height="122" ClipToBounds="True">
+                                <Border Canvas.Left="14" Canvas.Top="14" Width="102" Height="70" CornerRadius="5" Background="{DynamicResource Accent}" />
+                                <Border Canvas.Left="24" Canvas.Top="28" Width="52" Height="6" CornerRadius="3" Background="{DynamicResource OnAccent}" />
+                                <Border Canvas.Left="24" Canvas.Top="41" Width="76" Height="5" CornerRadius="2.5" Background="{DynamicResource OnAccent}" Opacity="0.6" />
+                                <Border Canvas.Left="24" Canvas.Top="52" Width="64" Height="5" CornerRadius="2.5" Background="{DynamicResource OnAccent}" Opacity="0.6" />
+                                <Border Canvas.Left="92" Canvas.Top="54" Width="66" Height="54" CornerRadius="5" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" />
+                                <Ellipse Canvas.Left="100" Canvas.Top="63" Width="10" Height="10" Fill="{DynamicResource Track}" />
+                                <Border Canvas.Left="115" Canvas.Top="66" Width="34" Height="5" CornerRadius="2.5" Background="{DynamicResource Track}" />
+                                <Ellipse Canvas.Left="100" Canvas.Top="80" Width="10" Height="10" Fill="{DynamicResource Track}" />
+                                <Border Canvas.Left="115" Canvas.Top="83" Width="27" Height="5" CornerRadius="2.5" Background="{DynamicResource Track}" />
+                                <Border Canvas.Left="112" Canvas.Top="10" Width="54" Height="22" CornerRadius="6" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" />
+                                <Border Canvas.Left="120" Canvas.Top="18" Width="36" Height="5" CornerRadius="2.5" Background="{DynamicResource Track}" />
+                            </Canvas>
+                        </Border>
+                        <TextBlock Style="{StaticResource Note}" Text="{s:T welcome.idea.desktop}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,10,0,0" />
+                    </StackPanel>
+                    <Path Grid.Column="1" Style="{StaticResource Icon}" Data="{StaticResource IconArrow}" Stroke="{DynamicResource InkSoft}" VerticalAlignment="Top" Margin="0,51,0,0" HorizontalAlignment="Center" />
+                    <!-- The stage: the chosen window in the same place, between two curtains. -->
+                    <StackPanel Grid.Column="2">
+                        <Border CornerRadius="10" Background="#F6FAFA" Height="122" BorderBrush="{DynamicResource Edge}" BorderThickness="1">
+                            <Canvas Width="174" Height="120" ClipToBounds="True">
+                                <Border Canvas.Left="14" Canvas.Top="13" Width="102" Height="70" CornerRadius="5" Background="#0E6A78" />
+                                <Border Canvas.Left="24" Canvas.Top="27" Width="52" Height="6" CornerRadius="3" Background="White" />
+                                <Border Canvas.Left="24" Canvas.Top="40" Width="76" Height="5" CornerRadius="2.5" Background="White" Opacity="0.6" />
+                                <Border Canvas.Left="24" Canvas.Top="51" Width="64" Height="5" CornerRadius="2.5" Background="White" Opacity="0.6" />
+                            </Canvas>
+                        </Border>
+                        <TextBlock Style="{StaticResource Note}" Text="{s:T welcome.idea.stage}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,10,0,0" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</UserControl>

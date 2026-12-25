@@ -35,7 +35,7 @@ public sealed unsafe class StageEngine : IDisposable
 
     private volatile StageWindow _window = null!;
     private StageRenderer? _renderer;
-    private StageLook _look = new(0xE7F0F1, 0xCB3F33, null);
+    private StageLook _look = new(0xF4F9F9, 0xCB3F33, null);
     private EngineStatus _status = EngineStatus.Empty;
     private (int Width, int Height)? _previewSize;
     private bool _stageOpen, _previewSent, _dirty = true, _quit;
@@ -257,7 +257,9 @@ public sealed unsafe class StageEngine : IDisposable
         {
             if (changed || !_previewSent)
             {
-                renderer.QueuePreview(size.Width, size.Height);
+                // The preview keeps the proportions of the stage inside the requested box.
+                double scale = Math.Min((double)size.Width / renderer.Width, (double)size.Height / renderer.Height);
+                renderer.QueuePreview(Math.Max(1, (int)Math.Round(renderer.Width * scale)), Math.Max(1, (int)Math.Round(renderer.Height * scale)));
                 _previewSent = true;
             }
             if (renderer.ReadPreview() is { } picture) PreviewReady?.Invoke(picture);

@@ -32,10 +32,12 @@ float4 PsPicture(Vertex v) : SV_TARGET
 float4 PsCurtain(Vertex v) : SV_TARGET
 {
     float along = Extra.y > 0.5 ? 1 - v.Unit.x : v.Unit.x;
-    float sway = 0.006 * sin(v.Unit.y * 3.1 + along * 9);
-    float fold = 0.5 + 0.5 * cos((along + sway) * 6.2831853 * 7);
-    float shade = lerp(0.80, 1.03, smoothstep(0, 1, fold));
-    shade *= lerp(1, 0.9, smoothstep(0.35, 1, v.Unit.y));
-    shade *= lerp(1, 0.86, smoothstep(0.985, 1, along));
+    float sway = 0.008 * sin(v.Unit.y * 2.6 + along * 11);
+    float x = along + sway + 0.018 * sin(along * 17);
+    float wide = 0.5 + 0.5 * cos(x * 6.2831853 * 6);
+    float fine = 0.5 + 0.5 * cos(x * 6.2831853 * 13 + 1.3);
+    float shade = 0.86 + 0.13 * wide + 0.04 * fine;
+    shade *= lerp(1, 0.92, smoothstep(0.3, 1, v.Unit.y));
+    shade *= lerp(1, 0.88, smoothstep(0.988, 1, along));
     return float4(Tint.rgb * shade, 1);
 }

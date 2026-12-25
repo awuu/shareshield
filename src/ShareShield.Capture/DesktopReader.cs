@@ -25,7 +25,7 @@ public static unsafe class DesktopReader
     /// <summary>The selected windows that still exist plus possible popups of the same programs, top to bottom.</summary>
     internal static DesktopSnapshot Read(IReadOnlyList<WindowKey> selected)
     {
-        var windows = new List<WindowState>();
+        var windows = new List<DesktopWindow>();
         if (selected.Count > 0)
         {
             foreach (nint hwnd in TopLevelWindows())
@@ -95,7 +95,7 @@ public static unsafe class DesktopReader
 
     internal static bool Exists(WindowKey key) => TryGetKey(key.Handle, out var now) && now == key;
 
-    private static WindowState Describe(WindowKey key, uint thread, nint owner, string cls)
+    private static DesktopWindow Describe(WindowKey key, uint thread, nint owner, string cls)
     {
         nint hwnd = key.Handle;
         uint style = (uint)Native.GetWindowLong(hwnd, Native.GWL_STYLE);
@@ -106,7 +106,7 @@ public static unsafe class DesktopReader
             var gui = new Native.GUITHREADINFO { Size = (uint)sizeof(Native.GUITHREADINFO) };
             if (Native.GetGUIThreadInfo(thread, ref gui) && gui.MenuOwner != 0) menuOwner = Native.GetAncestor(gui.MenuOwner, Native.GA_ROOT);
         }
-        return new WindowState(key, Bounds(hwnd))
+        return new DesktopWindow(key, Bounds(hwnd))
         {
             IsVisible = Native.IsWindowVisible(hwnd) && !IsCloaked(hwnd),
             IsMinimized = Native.IsIconic(hwnd),

@@ -7,7 +7,7 @@ namespace ShareShield.Core;
 public readonly record struct WindowKey(nint Handle, uint ProcessId, long ProcessStart);
 
 /// <summary>Everything the rules need to know about a window at one moment.</summary>
-public sealed record WindowState(WindowKey Key, PixelRect Bounds)
+public sealed record DesktopWindow(WindowKey Key, PixelRect Bounds)
 {
     /// <summary>False when hidden, or when it lives on another virtual desktop.</summary>
     public bool IsVisible { get; init; } = true;
@@ -34,6 +34,6 @@ public sealed record WindowState(WindowKey Key, PixelRect Bounds)
 /// Windows are ordered from top to bottom.
 /// </summary>
 public sealed record DesktopSnapshot(
-    IReadOnlyList<WindowState> Windows,
+    IReadOnlyList<DesktopWindow> Windows,
     nint Foreground,
     IReadOnlyList<PixelRect> Monitors);

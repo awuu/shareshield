@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(WindowsTfm)</TargetFramework>
+    <SupportedOSPlatformVersion>$(WindowsMin)</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>ShareShield</AssemblyName>
+    <RootNamespace>ShareShield.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\ShareShield.ico</ApplicationIcon>
+    <AssemblyTitle>ShareShield</AssemblyTitle>
+    <Description>Share a clean stage, not your whole screen.</Description>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType>embedded</DebugType>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <!-- One file with everything inside, for the portable version and the installer. -->
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ShareShield.Capture\ShareShield.Capture.csproj" />
+    <Resource Include="Fonts\*.ttf" />
+    <Resource Include="Assets\ShareShield.ico;Assets\Logo.png" />
+    <EmbeddedResource Include="Locales\*.json" LogicalName="%(Filename).json" WithCulture="false" />
+    <EmbeddedResource Include="Fonts\OFL.txt" LogicalName="OFL.txt" />
+  </ItemGroup>
+</Project>

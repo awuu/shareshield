@@ -9,7 +9,7 @@ public static class PopupRules
     public const string MenuClass = "#32768";
     public const string ComboListClass = "ComboLBox";
 
-    public static bool BelongsTo(WindowState popup, WindowState owner, nint foreground)
+    public static bool BelongsTo(DesktopWindow popup, DesktopWindow owner, nint foreground)
     {
         if (popup.Key == owner.Key || !popup.CanBeDrawn || !owner.CanBeDrawn) return false;
 

@@ -39,6 +39,29 @@ internal static unsafe class Finder
         throw new TimeoutException($"No window '{title}' in {process}.");
     }
 
+    /// <summary>Visible top-level windows of one process.</summary>
+    public static List<(nint Handle, string Title, int Height)> WindowsOf(int pid)
+    {
+        var found = new List<(nint, string, int)>();
+        var state = GCHandle.Alloc((pid, found));
+        Native.EnumWindows(&Collect, GCHandle.ToIntPtr(state));
+        state.Free();
+        return found;
+    }
+
+    [UnmanagedCallersOnly]
+    private static int Collect(nint hwnd, nint param)
+    {
+        var (pid, found) = ((int, List<(nint, string, int)>))GCHandle.FromIntPtr(param).Target!;
+        Native.GetWindowThreadProcessId(hwnd, out uint owner);
+        if (owner != pid || !Native.IsWindowVisible(hwnd)) return 1;
+        char* text = stackalloc char[256];
+        int length = Native.InternalGetWindowText(hwnd, text, 256);
+        Native.GetWindowRect(hwnd, out var r);
+        found.Add((hwnd, new string(text, 0, length), r.Bottom - r.Top));
+        return 1;
+    }
+
     [UnmanagedCallersOnly]
     private static int Match(nint hwnd, nint param)
     {
