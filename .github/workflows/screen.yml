@@ -1,0 +1,57 @@
+name: Screen tests
+
+# Started by hand. Opens the sample windows on GitHub's computer, so nobody's desktop is disturbed.
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: Names from tests/screen-tests.ps1, separated by commas
+        default: check-1,check-2,measure,sabotage
+      soak:
+        description: Minutes for the long run
+        default: "120"
+
+permissions:
+  contents: read
+
+jobs:
+  screen:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Inno Setup
+        shell: pwsh
+        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - name: Portable program and installer
+        shell: pwsh
+        run: .\build.ps1
+      - name: Screen size
+        shell: powershell
+        continue-on-error: true
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          Add-Type -AssemblyName System.Windows.Forms
+          [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          (Get-CimInstance Win32_VideoController).Name
+          [Environment]::OSVersion.Version
+      - name: Tests
+        shell: powershell
+        env:
+          TESTS: ${{ inputs.tests }}
+          SOAK: ${{ inputs.soak }}
+        run: |
+          .\tests\screen-tests.ps1 -Only ($env:TESTS -split ',') -SoakMinutes ([int]$env:SOAK)
+      - name: Results
+        if: always()
+        shell: powershell
+        run: Get-ChildItem TestResults\screen -Filter *.txt | Where-Object Length | ForEach-Object { "== $($_.Name)"; Get-Content $_.FullName }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screen-results-${{ github.run_number }}
+          path: TestResults/screen
+          retention-days: 7
