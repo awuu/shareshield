@@ -4,7 +4,7 @@
 
 [English](README.md) · [Polski](README.pl.md) · [Русский](README.ru.md)
 
-![左侧是出现私人消息和聊天的桌面，右侧是看不到它们的舞台。](docs/images/demo.gif)
+![ShareShield](docs/images/panel-light.png)
 
 **[下载 Windows 版](../../releases/latest)**
 

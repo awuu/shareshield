@@ -4,7 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md)
 
-![Po lewej pulpit, na którym pojawiają się prywatna wiadomość i czat. Po prawej scena, na której ich nie ma.](docs/images/demo.gif)
+![ShareShield](docs/images/panel-light.png)
 
 **[Pobierz na Windowsa](../../releases/latest)**
 

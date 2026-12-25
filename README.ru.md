@@ -4,7 +4,7 @@
 
 [English](README.md) · [Polski](README.pl.md) · [简体中文](README.zh-CN.md)
 
-![Слева рабочий стол, где появляются личное сообщение и чат. Справа сцена, на которой их нет.](docs/images/demo.gif)
+![ShareShield](docs/images/panel-light.png)
 
 **[Скачать для Windows](../../releases/latest)**
 

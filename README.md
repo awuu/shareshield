@@ -6,8 +6,6 @@
 
 [Polski](README.pl.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md)
 
-![On the left a desktop where a private message and a chat appear. On the right the stage, where neither shows up.](docs/images/demo.gif)
-
 **[Download for Windows](../../releases/latest)** (installer or portable, about 75 MB)
 
 ## The problem
