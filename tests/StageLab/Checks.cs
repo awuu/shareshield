@@ -211,7 +211,7 @@ internal static unsafe class Checks
         for (int i = 0; i < 14 && AutomationElement.FocusedElement.Current.Name != "Mail"; i++) { Input.PressIn(panel, Input.Tab); UiTour.Wait(90); }
         app.Shot(Path.Combine(s_shots, "state-focus.png"));
         Input.PressIn(panel, Input.Space);
-        UiTour.Wait(900);
+        for (int i = 0; i < 30 && !(app.IsOn("Mail") && AutomationElement.FocusedElement.Current.Name == "Mail"); i++) UiTour.Wait(100);
         UiTour.Expect(app.IsOn("Mail"), "Space puts the window on the stage");
         UiTour.Expect(AutomationElement.FocusedElement.Current.Name == "Mail", "focus follows the row, now on " + AutomationElement.FocusedElement.Current.Name);
         app.Click(s_text["panel.settings"]);

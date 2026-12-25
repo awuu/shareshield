@@ -19,6 +19,7 @@ internal sealed class AppDriver : IDisposable
         if (settings is not null) File.WriteAllText(Path.Combine(DataFolder, "settings.json"), settings);
         // Its own settings folder, and a window list limited to one program, normally this one.
         _environment = new() { ["SHARESHIELD_DATA"] = DataFolder, ["SHARESHIELD_ONLY"] = only };
+        if (only.Length == 0) _environment.Remove("SHARESHIELD_ONLY");
         Process = Start(arguments);
     }
 

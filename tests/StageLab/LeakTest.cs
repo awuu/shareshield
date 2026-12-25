@@ -204,7 +204,7 @@ internal sealed class EngineHost : IStageHost
         if (fast) _engine.TestIntervalMs = 1000.0 / 60;
         foreach (var window in chosen) Select(window);
         _engine.OpenStage();
-        for (int i = 0; i < 200 && StageHandle == 0; i++) LabWindow.Pump(25);
+        for (int i = 0; i < 200 && (StageHandle == 0 || Input.IsWindowVisible(StageHandle) == 0); i++) LabWindow.Pump(25);
         if (_engine.LastProblem is { } problem) Console.WriteLine(problem.Message);
     }
 
