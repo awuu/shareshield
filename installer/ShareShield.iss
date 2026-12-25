@@ -27,14 +27,15 @@ SetupIconFile=..\src\ShareShield.App\Assets\ShareShield.ico
 UninstallDisplayIcon={app}\ShareShield.exe
 UninstallDisplayName={#AppName}
 WizardStyle=modern
+WizardImageFile=Wizard.png
+WizardSmallImageFile=WizardSmall.png
 Compression=lzma2/max
 SolidCompression=yes
 ; The language question always comes first.
 ShowLanguageDialog=yes
 UsePreviousLanguage=no
 LanguageDetectionMethod=uilanguage
-AppMutex=Local\ShareShield.Single
-CloseApplications=yes
+CloseApplications=no
 RestartApplications=no
 
 [Languages]
@@ -45,9 +46,9 @@ Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [CustomMessages]
 en.OpenApp=Open ShareShield
-pl.OpenApp=Otwórz ShareShield
-zh.OpenApp=打开 ShareShield
-ru.OpenApp=Открыть ShareShield
+pl.OpenApp=OtwĂłrz ShareShield
+zh.OpenApp=ć‰“ĺĽ€ ShareShield
+ru.OpenApp=ĐžŃ‚ĐşŃ€Ń‹Ń‚ŃŚ ShareShield
 
 [Files]
 Source: "..\publish\app\ShareShield.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -71,6 +72,26 @@ Type: dirifempty; Name: "{userappdata}\{#AppName}"
 Type: dirifempty; Name: "{app}"
 
 [Code]
+{ Asks a running copy to close, so its file can be replaced or removed. }
+procedure CloseApp;
+var
+  ResultCode: Integer;
+begin
+  if FileExists(ExpandConstant('{app}\ShareShield.exe')) then
+    Exec(ExpandConstant('{app}\ShareShield.exe'), '--quit', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  CloseApp;
+  Result := '';
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usUninstall then CloseApp;
+end;
+
 { Tells the app that it is installed and which language was chosen here. }
 procedure CurStepChanged(CurStep: TSetupStep);
 var

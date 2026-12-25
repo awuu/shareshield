@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using ShareShield.App.Services;
@@ -8,7 +9,7 @@ namespace ShareShield.App;
 public partial class App : Application
 {
     private Mutex? _single;
-    private EventWaitHandle? _show;
+    private EventWaitHandle? _show, _quit;
     private Shell? _shell;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -18,7 +19,16 @@ public partial class App : Application
         // One copy per user session. A second start only shows the first one.
         string scope = Environment.GetEnvironmentVariable("SHARESHIELD_DATA") is { Length: > 0 } ? ".Test" : "";
         _show = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ShareShield.Show" + scope);
+        _quit = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ShareShield.Quit" + scope);
         _single = new Mutex(true, @"Local\ShareShield.Single" + scope, out bool first);
+        if (e.Args.Contains("--quit"))
+        {
+            // The installer uses this before it replaces or removes the program.
+            if (!first) _quit.Set();
+            foreach (var other in Process.GetProcessesByName(AppInfo.Name).Where(p => p.Id != Environment.ProcessId && !first)) other.WaitForExit(6000);
+            Shutdown();
+            return;
+        }
         if (!first)
         {
             Win32.AllowSetForegroundWindow(-1); // Windows lets only the newest program come to the front.
@@ -40,6 +50,7 @@ public partial class App : Application
 
         _shell = new Shell(settings);
         ThreadPool.RegisterWaitForSingleObject(_show, (_, _) => Dispatcher.BeginInvoke(_shell.ShowPanel), null, Timeout.Infinite, false);
+        ThreadPool.RegisterWaitForSingleObject(_quit, (_, _) => Dispatcher.BeginInvoke(_shell.Quit), null, Timeout.Infinite, true);
         if (!e.Args.Contains("--background") || settings.Current.RunInBackground != true) _shell.ShowPanel();
     }
 
@@ -48,6 +59,7 @@ public partial class App : Application
         _shell?.Dispose();
         _single?.Dispose();
         _show?.Dispose();
+        _quit?.Dispose();
         base.OnExit(e);
     }
 }
