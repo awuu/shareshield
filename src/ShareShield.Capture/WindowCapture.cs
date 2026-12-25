@@ -29,6 +29,13 @@ public sealed class WindowCapture : IDisposable
     private static readonly bool CanHideBorder =
         ApiInformation.IsPropertyPresent("Windows.Graphics.Capture.GraphicsCaptureSession", "IsBorderRequired");
 
+    /// <summary>Windows wants to be asked once before it leaves out the yellow frame around captured windows.</summary>
+    private static readonly Task s_borderAccess = Task.Run(async () =>
+    {
+        try { if (CanHideBorder) await GraphicsCaptureAccess.RequestAccessAsync(GraphicsCaptureAccessKind.Borderless); }
+        catch (Exception) { /* The frame stays. It is only on the user's own screen, never on the stage. */ }
+    });
+
     private readonly ID3D11Device _device;
     private readonly IDirect3DDevice _winrtDevice;
     private readonly GraphicsCaptureItem _item;
@@ -51,6 +58,7 @@ public sealed class WindowCapture : IDisposable
         _session.IsCursorCaptureEnabled = false;
         if (CanHideBorder)
         {
+            s_borderAccess.Wait(1000);
             try { _session.IsBorderRequired = false; }
             catch (Exception e) when (e is UnauthorizedAccessException or COMException) { /* Windows keeps its border. */ }
         }
