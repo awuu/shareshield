@@ -1,0 +1,47 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Test
+        run: dotnet test tests/ShareShield.Core.Tests -c Release
+      - name: Build the app and the test program
+        run: |
+          dotnet build src/ShareShield.App -c Release
+          dotnet build tests/StageLab -c Release
+
+  package:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Inno Setup
+        shell: pwsh
+        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - name: Portable program and installer
+        shell: pwsh
+        run: .\build.ps1 -Version "${env:GITHUB_REF_NAME}".TrimStart('v')
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ShareShield
+          path: |
+            publish/*.exe
+            publish/SHA256SUMS.txt
