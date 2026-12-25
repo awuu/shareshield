@@ -15,7 +15,7 @@ namespace StageLab;
 /// </summary>
 internal static unsafe class Recording
 {
-    internal const int Width = 960, Height = 330, PartWidth = 456, PartHeight = 257, Top = 52, Left = 16, Right = 488;
+    internal const int Width = 1328, Height = 428, PartWidth = 640, PartHeight = 360, Top = 52, Left = 16, Right = 672;
 
     public static int Run(Options o)
     {

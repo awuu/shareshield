@@ -23,16 +23,20 @@ internal static unsafe partial class RealDemo
         nint sheet = Wait("soffice.bin", "Quarterly plan"), page = Wait("msedge", "Lake District"), note = Wait("notepad", "Private");
         TurnOffDoNotDisturb();
         foreach (var p in Process.GetProcesses())
-            if (p.MainWindowHandle is var other and not 0 && other != sheet && other != page && other != note) ShowWindow(other, Minimised);
+            if (p.MainWindowHandle is var other and not 0 && other != sheet && other != page && other != note) ShowWindow(other, Hidden);
         // The console of GitHub's agent belongs to a hidden host process.
         foreach (string console in new[] { "ConsoleWindowClass", "CASCADIA_HOSTING_WINDOW_CLASS" })
-            for (nint h = 0; (h = FindWindowEx(0, h, console, null)) != 0;) ShowWindow(h, Minimised);
+            for (nint h = 0; (h = FindWindowEx(0, h, console, null)) != 0;) ShowWindow(h, Hidden);
         Place(sheet, 24, 20, 800, 480);
         Place(page, 540, 170, 716, 480);
         Place(note, 330, 110, 430, 300);
         ShowWindow(note, Minimised);
         Thread.Sleep(1500);
         SaveDesktop(Path.Combine(folder, "desktop-before.png"));
+        Notify();
+        Thread.Sleep(3500);
+        SaveDesktop(Path.Combine(folder, "notification-check.png"));
+        Thread.Sleep(7000);
 
         foreach (string look in o.Get("looks", "en-Light,en-Dark,pl-Light,zh-CN-Light,ru-Light").Split(','))
         {
@@ -81,7 +85,12 @@ internal static unsafe partial class RealDemo
         var steps = new Queue<(double At, Action Do)>(
         [
             (1.0, Notify),
-            (4.2, () => ShowWindow(note, WithoutFocus)),
+            (4.2, () =>
+            {
+                ShowWindow(note, WithoutFocus);
+                SetWindowPos(note, -1, 0, 0, 0, 0, 0x13); // To the front, without staying there for ever.
+                SetWindowPos(note, -2, 0, 0, 0, 0, 0x13);
+            }),
             (6.6, () => Input.Press(Input.Win, Input.Alt, (byte)'C')),
             (8.4, () => Input.Press(Input.Win, Input.Alt, (byte)'C')),
         ]);
@@ -121,32 +130,31 @@ internal static unsafe partial class RealDemo
         throw new TimeoutException($"No window '{title}' of {process}. There is: {string.Join(" | ", there)}");
     }
 
-    /// <summary>A fresh Windows Server keeps notifications quiet. The switch is in the notification centre.</summary>
+    /// <summary>A fresh Windows Server keeps notifications quiet. The switch is in Windows settings.</summary>
     private static void TurnOffDoNotDisturb()
     {
-        Input.Press(Input.Win, (byte)'N');
-        Thread.Sleep(2500);
-        try
+        Process.Start(new ProcessStartInfo("ms-settings:notifications") { UseShellExecute = true });
+        var toggles = new PropertyCondition(AutomationElement.IsTogglePatternAvailableProperty, true);
+        var seen = new SortedSet<string>();
+        for (int i = 0; i < 20 && seen.Count == 0; i++)
         {
-            var name = new PropertyCondition(AutomationElement.NameProperty, "Do not disturb", PropertyConditionFlags.IgnoreCase);
-            bool found = false;
-            foreach (AutomationElement top in AutomationElement.RootElement.FindAll(TreeScope.Children, System.Windows.Automation.Condition.TrueCondition))
+            Thread.Sleep(1000);
+            foreach (AutomationElement top in AutomationElement.RootElement.FindAll(TreeScope.Children, new PropertyCondition(AutomationElement.NameProperty, "Settings")))
+            foreach (AutomationElement button in top.FindAll(TreeScope.Descendants, toggles))
             {
-                if (top.FindFirst(TreeScope.Descendants, name) is not { } button || !button.TryGetCurrentPattern(TogglePattern.Pattern, out var pattern)) continue;
-                var toggle = (TogglePattern)pattern;
-                Console.WriteLine("Do not disturb: " + toggle.Current.ToggleState);
-                if (toggle.Current.ToggleState == ToggleState.On) toggle.Toggle();
-                found = true;
-                break;
+                var toggle = (TogglePattern)button.GetCurrentPattern(TogglePattern.Pattern);
+                seen.Add(button.Current.Name + "=" + toggle.Current.ToggleState);
+                bool quiet = button.Current.Name.StartsWith("Do not disturb", StringComparison.OrdinalIgnoreCase);
+                bool allowed = button.Current.Name.StartsWith("Notifications", StringComparison.OrdinalIgnoreCase);
+                if (quiet && toggle.Current.ToggleState == ToggleState.On || allowed && toggle.Current.ToggleState == ToggleState.Off) toggle.Toggle();
             }
-            if (!found) Console.WriteLine("Do not disturb: no switch found");
         }
-        catch (Exception e) when (e is ElementNotAvailableException or InvalidOperationException) { Console.WriteLine("Do not disturb: " + e.Message); }
-        Input.Press(Input.Escape);
-        Thread.Sleep(800);
+        Console.WriteLine("Notification settings: " + string.Join(" | ", seen));
+        Thread.Sleep(1000);
+        foreach (var p in Process.GetProcessesByName("SystemSettings")) p.Kill();
     }
 
-    private const int Minimised = 6, Restored = 9, WithoutFocus = 4;
+    private const int Hidden = 0, Minimised = 6, Restored = 9, WithoutFocus = 4;
 
     private static void Place(nint hwnd, int x, int y, int width, int height)
     {

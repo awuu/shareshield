@@ -51,11 +51,19 @@ foreach ($try in 1..6) {
 Copy-Item "$PSScriptRoot\real-demo\Private notes.txt" $work
 Start-Process notepad "`"$work\Private notes.txt`""
 
+# A fresh Windows Server starts in the quiet mode that hides notifications.
+$quiet = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CloudStore\Store\DefaultAccount\Current\default$windows.data.notifications.quiethourssettings\windows.data.notifications.quiethourssettings'
+$name = 'Microsoft.QuietHoursProfile.Unrestricted'
+[byte[]]$data = @(2, 0, 0, 0) + [BitConverter]::GetBytes([DateTime]::UtcNow.ToFileTimeUtc()) + @(0, 0, 0, 0, 0x43, 0x42, 1, 0, 0xC2, 0x0A, 1, 0xD2, 0x14, $name.Length) + [Text.Encoding]::Unicode.GetBytes($name) + @(0xCA, 0x28, 0xD0, 0x14, 2, 0, 0)
+New-Item $quiet -Force | Out-Null
+Set-ItemProperty $quiet Data $data -Type Binary
+
 # The sender of the notification. Windows needs to know its name.
 New-Item 'HKCU:\Software\Classes\AppUserModelId\ShareShield.Demo.Messages' -Force | Out-Null
 Set-ItemProperty 'HKCU:\Software\Classes\AppUserModelId\ShareShield.Demo.Messages' DisplayName 'Messages'
-powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\notify.ps1"
-Start-Sleep 8
+Stop-Process -Name explorer -Force
+Start-Sleep 6
+if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer; Start-Sleep 6 }
 
 $p = Start-Process $lab 'real', '--exe', (Resolve-Path $Exe).Path, '--out', $out, '--limit', 240 -NoNewWindow -Wait -PassThru
 exit $p.ExitCode
