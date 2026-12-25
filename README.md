@@ -62,7 +62,7 @@ What it cannot do:
 - Sound is not part of the stage. Your meeting app handles it.
 - Windows that block capture, such as some video players, appear black.
 - Some programs stop redrawing when other windows cover them completely, so their picture may freeze until they are visible again.
-- Menus reach the stage only when it is certain they belong to a chosen window. Some custom menus stay hidden.
+- Menus reach the stage only when it is certain they belong to a chosen window. Some custom menus stay hidden, and some Windows versions do not let menus be captured at all (seen on Windows Server 2025).
 
 ### Tested with
 
