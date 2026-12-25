@@ -1,0 +1,20 @@
+# Pliki robocze, tylko na tym komputerze
+CLAUDE.md
+PROJEKT.md
+PLAN.md
+DECYZJE.md
+.claude/
+
+# Wynik budowania
+node_modules/
+dist/
+bin/
+obj/
+publish/
+TestResults/
+
+*.log
+*.user
+.vs/
+.env
+Thumbs.db
